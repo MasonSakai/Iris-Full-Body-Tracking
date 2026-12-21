@@ -1,7 +1,7 @@
-import { Dispatch, SetStateAction, useEffect, useState } from "react";
+import { type Dispatch, type SetStateAction, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { CardHandler } from "@app/ui/card_handler";
-import { ConnectedComponent, LocalizationResults } from "@app/ui/solver"
+import { CardHandler } from "@apriltag/ui/card_handler";
+import { ConnectedComponent, LocalizationResults } from "@apriltag/ui/solver"
 
 function ComponentList({
     comp

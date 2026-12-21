@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html data-bs-theme="dark">
+<head>
+	<meta charset="utf-8">
+	{% if title %}
+	<title>{{ title }} - Iris FBT</title>
+	{% else %}
+	<title>Iris Full Body Tracking</title>
+	{% endif %}
+
+	{% block head %}{% endblock %}
+
+	<script src="{{ url_for('main.static', filename='js/moment-with-locales.js') }}"></script>
+	{{ moment.include_moment(no_js=True) }}
+	<link rel="stylesheet" href="{{ url_for('main.static', filename='css/bootstrap.css') }}">
+	<link rel="stylesheet" href="{{ url_for('main.static', filename='css/bootstrap-icons.css') }}">
+
+	{% block javascript %}
+	<script src="{{ url_for('main.static', filename='js/bootstrap.bundle.js') }}"></script>
+	{% endblock %}
+	{% block stylesheets %}
+	<link rel="stylesheet" href="{{ url_for('main.static', filename='css/main.css') }}">
+	{% endblock %}
+
+	<script type="module">
+		import RefreshRuntime from 'http://localhost:3000/@react-refresh'
+		RefreshRuntime.injectIntoGlobalHook(window)
+		window.$RefreshReg$ = () => { }
+		window.$RefreshSig$ = () => (type) => type
+		window.__vite_plugin_react_preamble_installed__ = true
+	</script>
+</head>
+<body>
+	<!-- Outer React mounts Navbar, Modals, and Toasts here -->
+	<div id="shell-root"></div>
+
+	<div id="page-root"></div>
+
+	<!-- Context Data Payloads -->
+	<script id="global-context-data" type="application/json">
+    {{ global_context | tojson }}
+	</script>
+	<script id="site-context-data" type="application/json">
+		{% block site_context %}{}{% endblock %}
+	</script>
+
+	<!-- 1. Outer Shell Vite Entry (runs first) -->
+	<script type="module" src="/src/base/shell.tsx"></script>
+
+	<!-- 2. Inner Site Vite Entry (runs second) -->
+	{% block scripts %}{% endblock %}
+</body>
+</html>

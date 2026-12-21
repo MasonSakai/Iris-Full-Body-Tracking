@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { CardDefinition, CardHandler } from "@app/ui/card_handler";
+import { type CardDefinition, CardHandler } from "@apriltag/ui/card_handler";
 
 function CardOverlay() {
 

@@ -1,6 +1,6 @@
-import { CardHandler } from "@app/ui/card_handler";
-import { Selectable } from "@app/ui/object_selector";
-import { PlacementRule, PlacementRule_Norm, PlacementRule_Offset } from "@app/ui/placement_rule_classes";
+import { CardHandler } from "@apriltag/ui/card_handler";
+import { type Selectable } from "@apriltag/ui/object_selector";
+import { PlacementRule, PlacementRule_Norm, PlacementRule_Offset } from "@apriltag/placement_rules/PlacementRule";
 
 export class RuleHandler {
 	private static rules: PlacementRule[] = [];

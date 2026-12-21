@@ -1,11 +1,11 @@
 
 import { clamp } from 'three/src/math/MathUtils.js';
-import { CameraId } from '@app/data/network_objects';
-import { CameraObject, TagDetection, TagObject, FoundTagObject, camera_list, tag_list, found_tag_list } from '@app/data/objects';
-import { jsonifyMatrix } from '@app/util';
-import { Selectable } from '@app/ui/object_selector';
-import { RuleHandler } from '@app/ui/placement_rules';
-import { Toasts } from '@app/toasts';
+import { type CameraId } from '@apriltag/data/network_objects';
+import { CameraObject, TagDetection, TagObject, FoundTagObject, camera_list, tag_list, found_tag_list } from '@apriltag/data/objects';
+import { jsonifyMatrix } from '@apriltag/util';
+import { type Selectable } from '@apriltag/ui/object_selector';
+import { RuleHandler } from '@apriltag/ui/placement_rules';
+import { Toasts } from '@apriltag/toasts';
 
 export type SolverIdent = [string, 'camera' | 'tag' | 'found']; // | 'pinned'];
 
@@ -127,16 +127,16 @@ export async function RequestLocalization() {
 	let detections: Detection[] = [];
 	let objects: SolverObject[] = [];
 
-	objects.push(...camera_list.values().map(jsonify_SolverObject));
+	objects.push(...Array.from(camera_list.values(), jsonify_SolverObject));
 
-	tag_list.values().forEach((tag) => {
+	tag_list.forEach((tag) => {
 		objects.push(jsonify_SolverObject(tag));
-		detections.push(...tag.detections.entries().map(([cam, det]) => jsonify_Detection([tag.id, 'tag'], cam, det)))
+		detections.push(...Array.from(tag.detections.entries(), ([cam, det]) => jsonify_Detection([tag.id, 'tag'], cam, det)))
 	});
 
-	found_tag_list.values().forEach((tag) => {
+	found_tag_list.forEach((tag) => {
 		objects.push(jsonify_SolverObject(tag));
-		detections.push(...tag.detections.entries().map(([cam, det]) => jsonify_Detection([tag.ident, 'found'], cam, det)))
+		detections.push(...Array.from(tag.detections.entries(), ([cam, det]) => jsonify_Detection([tag.ident, 'found'], cam, det)))
 	});
 
 	let rules = RuleHandler.jsonify();

@@ -1,6 +1,4 @@
 <Project Sdk="Microsoft.VisualStudio.JavaScript.Sdk/1.0.2752196">
   <PropertyGroup />
-  <ItemGroup>
-    <Folder Include="build\" />
-  </ItemGroup>
+  <ItemGroup />
 </Project>

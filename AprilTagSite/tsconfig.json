@@ -1,31 +1,35 @@
 {
-    "compilerOptions": {
-        // File Layout
-        "rootDir": "./src",
-        "outDir": "./build",
+	"compilerOptions": {
+		"tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
+		"target": "es2023",
+		"lib": ["ES2023", "DOM"],
+		"module": "esnext",
+		"types": ["vite/client"],
+		"allowArbitraryExtensions": true,
+		"skipLibCheck": true,
 
-        "noImplicitAny": false,
-        "noEmitOnError": true,
-        "removeComments": false,
+		/* Bundler mode */
+		"moduleResolution": "bundler",
+		"allowImportingTsExtensions": true,
+		"verbatimModuleSyntax": true,
+		"moduleDetection": "force",
+		"noEmit": true,
+		"jsx": "react-jsx",
 
-        "sourceMap": true,
-        "declaration": true,
-        "declarationMap": true,
+		/* Linting */
+		"noUnusedLocals": false,
+		"noUnusedParameters": false,
+		"erasableSyntaxOnly": true,
+		"noFallthroughCasesInSwitch": true,
+		
+		"strictNullChecks": false,
+		"noImplicitAny": false,
 
-        "target": "ESNext",
-        "module": "ESNext",
-        "moduleResolution": "bundler",
-        "lib": [
-            "DOM",
-            "ESNext"
-        ],
-        "esModuleInterop": true,
-
-        "jsx": "react-jsx",
-
-        "baseUrl": ".",
-        "paths": {
-            "@app/*": [ "src/*" ]
-        }
-    }
+		"paths": {
+			"@app/*": [ "./src/common/*" ],
+			"@base/*": [ "./src/base/*" ],
+			"@apriltag/*": [ "./src/apriltags/*" ]
+		},
+	},
+	"include": ["src"]
 }

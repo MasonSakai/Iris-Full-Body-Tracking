@@ -1,8 +1,8 @@
-import { camera_list, CameraObject, found_tag_list, FoundTagObject, tag_list, TagObject } from '@app/data/objects'
-import { PickHelper } from '@app/PickHelper'
-import { CamRecord, FoundTagRecord, ScanResults, TagIdent, TagRecord } from '@app/data/network_objects'
-import { ObjectSelector } from '@app/ui/object_selector'
-import { Toasts } from '@app/toasts';
+import { camera_list, CameraObject, found_tag_list, FoundTagObject, tag_list, TagObject } from '@apriltag/data/objects'
+import { PickHelper } from '@apriltag/PickHelper'
+import type { CamRecord, FoundTagRecord, ScanResults, TagIdent, TagRecord } from '@apriltag/data/network_objects'
+import { ObjectSelector } from '@apriltag/ui/object_selector'
+import { Toasts } from '@apriltag/toasts';
 
 let el_list: HTMLElement = null;
 

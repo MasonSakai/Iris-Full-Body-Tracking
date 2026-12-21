@@ -1,5 +1,5 @@
-/*import { selected, socket, selectionChange_listeners } from '@app/network'
-import { refresh_listeners } from '@app/ui/object_list'
+/*import { selected, socket, selectionChange_listeners } from '@apriltag/network'
+import { refresh_listeners } from '@apriltag/ui/object_list'
 
 window.addEventListener('DOMContentLoaded', () => {
 

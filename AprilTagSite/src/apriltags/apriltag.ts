@@ -1,11 +1,11 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import '@app/ui/object_list';
-import '@app/ui/react/RuleList';
-import "@app/ui/react/LocalizerResult";
-import '@app/ui/react/CardOverlay';
-import { CreateMatrix } from '@app/util'
-import { PickHelper } from '@app/PickHelper'
+import '@apriltag/ui/object_list';
+import '@apriltag/ui/react/RuleList';
+import "@apriltag/ui/react/LocalizerResult";
+import '@apriltag/ui/react/CardOverlay';
+import { CreateMatrix } from '@apriltag/util'
+import { PickHelper } from '@apriltag/PickHelper'
 
 import { io } from 'socket.io-client'
 export let socket = io('/apriltag')
@@ -24,9 +24,9 @@ ax.matrix.copy(CreateMatrix([
 ]))
 scene.add(ax)
 export let camera = new THREE.PerspectiveCamera(75, null, 0.01, 100)
-export let controls: OrbitControls = null
+export let controls: OrbitControls = null;
 
-let renderer: THREE.WebGLRenderer = null
+let renderer: THREE.WebGLRenderer = null;
 
 function render(time: number) {
 	time *= 0.001  // convert time to seconds

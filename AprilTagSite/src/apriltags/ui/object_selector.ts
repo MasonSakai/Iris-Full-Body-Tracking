@@ -1,7 +1,7 @@
-import { CameraObject, FoundTagObject, TagObject } from "@app/data/objects";
-import { PickHelper } from "@app/PickHelper";
-import { RuleHandler } from "@app/ui/placement_rules";
-import { EventDispatcher } from "@app/EventDispatcher";
+import { CameraObject, FoundTagObject, TagObject } from "@apriltag/data/objects";
+import { PickHelper } from "@apriltag/PickHelper";
+import { RuleHandler } from "@apriltag/ui/placement_rules";
+import { EventDispatcher } from "@apriltag/EventDispatcher";
 
 
 type SelectSource = 'list' | '3D';

@@ -1,7 +1,7 @@
 import * as THREE from 'three'
-import { ATagObject } from '@app/data/objects'
-import { scene } from '@app/apriltag';
-import { CreateMatrix } from '@app/util';
+import { ATagObject } from '@apriltag/data/objects'
+import { scene } from '@apriltag/apriltag';
+import { CreateMatrix } from '@apriltag/util';
 
 THREE.Cache.enabled = true;
 let texLoader = new THREE.TextureLoader()

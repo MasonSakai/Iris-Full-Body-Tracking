@@ -1,9 +1,9 @@
 import { Object3D, Matrix4, Vector3 } from 'three'
-import { TagIdent, CameraId, TagID, CamRecord, TagRecord, FoundTagRecord } from '@app/data/network_objects'
-import { cams_obj, LoadCamModel, LoadTagModel } from '@app/ui/models'
-import { CreateMatrix, CorrectMatrix } from '@app/util'
-import { PickHelper } from '@app/PickHelper'
-import { ObjectSelector } from '@app/ui/object_selector'
+import type { TagIdent, CameraId, TagID, CamRecord, TagRecord, FoundTagRecord } from '@apriltag/data/network_objects'
+import { cams_obj, LoadCamModel, LoadTagModel } from '@apriltag/ui/models'
+import { CreateMatrix, CorrectMatrix } from '@apriltag/util'
+import { PickHelper } from '@apriltag/PickHelper'
+import { ObjectSelector } from '@apriltag/ui/object_selector'
 
 export class DisplayObject {
 	obj: Object3D

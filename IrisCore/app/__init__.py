@@ -1,7 +1,7 @@
 import atexit
 import os
 import sys
-from flask import Flask
+from flask import Flask, get_flashed_messages
 import numpy as np
 from utils.modules.lifecycle import AppLifecycle
 from config import Config
@@ -51,7 +51,10 @@ def initialize_runtime(app: Flask):
             'form_class': form_class,
             'validate_class': (lambda *fields, has_validation=True: 'has-validation' if has_validation and any([field.errors for field in fields]) else ''),
             'invalid_class': (lambda field, has_validation=True: 'is-invalid' if has_validation and field.errors else ''),
-            'join_classes': (lambda *classes: ' '.join(classes).strip())
+            'join_classes': (lambda *classes: ' '.join(classes).strip()),
+            'global_context': {
+                'flash_msgs': get_flashed_messages(with_categories=True)    
+            }
         }
 
 def start_app(app):

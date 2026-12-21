@@ -1,12 +1,12 @@
 
 import * as THREE from 'three'
 import { Matrix4, Object3D } from 'three';
-import { ConstraintAnalysis, CreateIdent, ParseIdent, RequestLocalization as FetchLocalization, resp_ConnectedComponent, resp_OptimizationResult, resp_SolverResponse, SolverIdent } from '@app/data/solver'
-import { CreateMatrix, mapRecord } from '@app/util';
-import { ObjectSelector, Selectable } from '@app/ui/object_selector';
-import { scene } from '@app/apriltag';
-import { camera_list, found_tag_list, tag_list } from '@app/data/objects';
-import { EventDispatcher } from '@app/EventDispatcher';
+import { type ConstraintAnalysis, CreateIdent, ParseIdent, RequestLocalization as FetchLocalization, type resp_ConnectedComponent, type resp_OptimizationResult, type resp_SolverResponse, type SolverIdent } from '@apriltag/data/solver'
+import { CreateMatrix, mapRecord } from '@apriltag/util';
+import { ObjectSelector, type Selectable } from '@apriltag/ui/object_selector';
+import { scene } from '@apriltag/apriltag';
+import { camera_list, found_tag_list, tag_list } from '@apriltag/data/objects';
+import { EventDispatcher } from '@apriltag/EventDispatcher';
 import { CardHandler } from './card_handler';
 
 class SolverMap<T> {
