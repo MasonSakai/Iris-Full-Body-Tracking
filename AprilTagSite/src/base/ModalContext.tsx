@@ -1,25 +1,20 @@
 // ModalContext.tsx
-import { type StackItem, ModalContext } from '@app/contexts';
+import { type ModalContent, type ModalStackItem, type ModalResult, ModalContext } from '@app/contexts';
 import React, { useState, useCallback, type ReactNode } from 'react';
 
-// Define options you might want to customize on a per-modal basis
-export interface ModalOptions {
-	size?: 'sm' | 'lg' | 'xl';
-	title?: string;
-}
-
 export const ModalProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-	const [stack, setStack] = useState<StackItem[]>([]);
+	const [stack, setStack] = useState<ModalStackItem[]>([]);
 
-	const pushModal = useCallback((component: ReactNode) => {
-		setStack((prev) => [
-			...prev,
-			{
-				// Generate a random key so identical sequential modals render fresh instances
-				key: Math.random().toString(36).substring(2, 9),
-				component,
-			},
-		]);
+	const pushModal = useCallback(<T,>(content: ModalContent) => {
+		return new Promise<ModalResult<T>>((resp) => {
+			setStack((prev) => [
+				...prev,
+				{
+					key: crypto.randomUUID(),
+					content, callback: resp as (resp: ModalResult<unknown>) => void
+				},
+			]);
+		});
 	}, []);
 
 	const popModal = useCallback(() => {
@@ -31,7 +26,7 @@ export const ModalProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 	}, []);
 
 	return (
-		<ModalContext.Provider value={{ stack, pushModal, popModal, clearModals }}>
+		<ModalContext.Provider value={{ stack, setStack, pushModal, popModal, clearModals }}>
 			{children}
 		</ModalContext.Provider>
 	);

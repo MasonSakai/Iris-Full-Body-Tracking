@@ -9,7 +9,7 @@ import type { DisplayCardProps, IDisplayCard } from "@apriltag/ui/CardContext";
 import { FacingCorrection, PlacementRule } from "@apriltag/placement_rules/PlacementRule";
 import InputGroupText from "react-bootstrap/esm/InputGroupText";
 import type { Selectable } from "@apriltag/ui/object_selector";
-import { ObjectSelector } from "@apriltag/ObjectSelector";
+import { ObjectSelector } from "@apriltag/ui/ObjectSelector";
 // import { CreateIdent } from "@apriltag/data/solver";
 // import { CameraObject } from "@apriltag/data/objects";
 

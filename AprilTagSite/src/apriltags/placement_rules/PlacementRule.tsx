@@ -1,8 +1,8 @@
 import React from "react";
 import type { DisplayCardProps, IDisplayCard } from "@apriltag/ui/CardContext";
-import type { Selectable } from "@apriltag/ui/object_selector";
+import type { Selectable, MyMouseEvent } from "@apriltag/ui/ObjectSelector";
 // import { CreateIdent } from "@apriltag/data/solver";
-// import { CameraObject } from "@apriltag/data/objects";
+import { CameraObject } from "@apriltag/data/objects";
 
 export function FacingCorrection(obj: Selectable) {
 	return (obj instanceof CameraObject) ? 1 : -1;
@@ -21,7 +21,7 @@ export abstract class PlacementRule implements IDisplayCard {
 
 	static #opened: PlacementRule = null;
 	public static get Opened() { return this.#opened; }
-	public OnSelect: (ev: PointerEvent | MouseEvent, obj: Selectable) => boolean = () => false;
+	public OnSelect: (ev: MyMouseEvent, obj: Selectable) => boolean = () => false;
 
 	#name: string = null;
 	#listeners = new Set<() => void>();
@@ -95,7 +95,7 @@ export class PlacementRule_Offset extends PlacementRule {
 			if (selected) txt_target.value = selected.get_name();
 
 			txt_target.addEventListener('focus', () => {
-				this.on_select = (ev, obj) => {
+				this.OnSelect = (ev, obj) => {
 					selected = obj;
 					txt_target.value = selected.get_name();
 					this.name = `Offset (${selected.get_name()})`;
@@ -109,7 +109,7 @@ export class PlacementRule_Offset extends PlacementRule {
 					txt_target.focus();
 					return;
 				}
-				this.on_select = () => false;
+				this.OnSelect = () => false;
 			});
 
 			let lbl_target = document.createElement('label');

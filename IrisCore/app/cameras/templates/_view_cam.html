@@ -39,11 +39,11 @@
 				<button type="button" class="btn btn-secondary form-control" data-modal-close>Cancel</button>
 				{{ form.submit(class="btn btn-primary form-control") }}
 			</div>
-			<button class="btn btn-danger form-control"
-					onclick="if (event.target.innerText == 'DELETE') { event.stopPropagation(); event.preventDefault(); event.target.innerText = 'ARE YOU SURE? (DELETE)' }
-							else { event.preventDefault(); window.Modal.stack.at(-1).load('{{ url_for('cameras.delete_camera', cam_id=camera.ThingID) }}'); }">
+			<a class="btn btn-danger form-control" href="{{ url_for('cameras.delete_camera', cam_id=camera.ThingID) }}"
+				data-modal data-text-confirm="ARE YOU SURE? (DELETE)"
+			>
 				DELETE
-			</button>
+			</a>
 		</div>
 	</form>
 </div>

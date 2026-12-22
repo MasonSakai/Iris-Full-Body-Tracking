@@ -1,18 +1,19 @@
 import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from "react";
-import { PlacementRule } from "./placement_rules/PlacementRule";
+import { PlacementRule } from "@apriltag/placement_rules/PlacementRule";
 import { CameraObject, FoundTagObject, TagObject } from "@apriltag/data/objects";
 
 type SelectSource = 'list' | '3D';
 type DeselectSource = SelectSource | 'delete';
 export type Selectable = CameraObject | TagObject | FoundTagObject;
-type SelectEvent = { select: boolean, selected: Selectable, source: SelectSource | DeselectSource };
+export type SelectEvent = { select: boolean, selected: Selectable, source: SelectSource | DeselectSource };
+export type MyMouseEvent = PointerEvent | MouseEvent | React.MouseEvent<Element, MouseEvent>;
 
 export class ObjectSelector {
 	static #selected: Selectable = null;
 	static #listeners = new Set<(s: SelectEvent) => void>();
 	public static get Selected() { return ObjectSelector.#selected; }
 
-	public static Select = (ev: PointerEvent | MouseEvent, s: Selectable, source: SelectSource) => {
+	public static Select = (ev: MyMouseEvent, s: Selectable, source: SelectSource) => {
 		if (PlacementRule.Opened?.OnSelect(ev, s)) return;
 
 		if (s === this.#selected) return;
@@ -21,7 +22,7 @@ export class ObjectSelector {
 		this.#selected = s;
 		this.#listeners.forEach(l => l({ select: true, selected: s, source }));
 	}
-	public static Deselect = (ev: PointerEvent | MouseEvent, source: DeselectSource) => {
+	public static Deselect = (ev: MyMouseEvent, source: DeselectSource) => {
 		
 		this.#listeners.forEach(l => l({ select: false, selected: this.#selected, source }));
 		this.#selected = null;
@@ -38,8 +39,8 @@ export class ObjectSelector {
 
 type SelectionContextType = {
 	Selected: Selectable;
-	Select: (ev: PointerEvent | MouseEvent, s: Selectable, source: SelectSource) => void;
-	Deselect: (ev: PointerEvent | MouseEvent, source: DeselectSource) => void;
+	Select: (ev: MyMouseEvent, s: Selectable, source: SelectSource) => void;
+	Deselect: (ev: MyMouseEvent, source: DeselectSource) => void;
 	IsSelected: (s: Selectable) => boolean;
 }
 

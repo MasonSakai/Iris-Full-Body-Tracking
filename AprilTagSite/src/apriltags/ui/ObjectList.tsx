@@ -3,8 +3,8 @@ import { Badge, Button, Col, ListGroup, ListGroupItem } from "react-bootstrap";
 import { CameraObject, FoundTagObject, TagObject } from "@apriltag/data/objects";
 import type { CameraId, CamRecord, FoundTagRecord, TagId, TagIdent, TagRecord } from "@apriltag/data/network_objects";
 import type { Variant } from "react-bootstrap/esm/types";
-import { useSelection } from "@apriltag/ObjectSelector";
-import { useToast } from "@app/contexts";
+import { useSelection } from "@apriltag/ui/ObjectSelector";
+import { useModals, useToast } from "@app/contexts";
 
 type Detector = { id: string, name: string };
 type ObjectsContextType = {
@@ -46,10 +46,35 @@ function ObjectListItem({
 export function ObjectsList() {
 	const { Select, IsSelected } = useSelection();
 	const { Cameras, Tags, FoundTags, Detectors } = useObjects();
+	const { pushModal } = useModals();
 
 	const openDetector = (id: string) => {
-		// `detectors/${id}`
+		pushModal({ type: "html", href: `detectors/${id}` })
+			.then(() => ObjectDatabase.FetchDetectors())
 	};
+	const newDetector = () => {
+		pushModal({ type: 'html', href: '/apriltag/detectors/new'})
+			.then(() => ObjectDatabase.FetchDetectors())
+	}
+
+	const openTag = (id: string) => {
+		pushModal({ type: "html", href: `tags/${id}` })
+			.then(() => ObjectDatabase.FetchTags())
+	};
+
+	const openFoundTag = (id: string) => {
+		pushModal({ type: "html", href: `tags/found/${id}` })
+			.then(() => { ObjectDatabase.FetchFoundTags(); ObjectDatabase.FetchTags(); })
+	};
+
+	const openCam = (id: string) => {
+		pushModal({ type: "html", href: `/cameras/${id}` })
+			.then(() => ObjectDatabase.FetchCameras())
+	};
+	const newCam = () => {
+		pushModal({ type: 'html', href: '/cameras/new'})
+			.then(() => ObjectDatabase.FetchCameras())
+	}
 
 	return (
 		<Col xs='auto' className='border-start border-2 tag-list d-flex flex-column'>
@@ -58,16 +83,16 @@ export function ObjectsList() {
 
 				<ListGroupItem variant='light' className='d-flex justify-content-between align-items-center'>
 						Detectors
-						<a className="btn badge btn-outline-info rounded-pill ms-3" href="/apriltag/detectors/new">
+						<button className="btn badge btn-outline-info rounded-pill ms-3" onClick={newDetector}>
 							{ Detectors.length > 0 ? Detectors.length : '+' }
-						</a>
+						</button>
 				</ListGroupItem>
 				{
 					Detectors.map(d => (
 							<ObjectListItem 
 								key={d.id} name={d.name}
 								onClick={() => openDetector(d.id)}
-								onContext={() => openDetector(d.id)}
+								onContext={(ev) => { ev.preventDefault(); openDetector(d.id); }}
 							/>
 						))
 				}
@@ -107,9 +132,9 @@ export function ObjectsList() {
 
 				<ListGroupItem variant='light' className='d-flex justify-content-between align-items-center'>
 						Cameras
-						<a className="btn badge btn-outline-info rounded-pill ms-3" href="/cameras/new">
+						<button className="btn badge btn-outline-info rounded-pill ms-3" onClick={newCam}>
 							{ Cameras.size ? Cameras.size : '+' }
-						</a>
+						</button>
 				</ListGroupItem>
 				{
 					[...Cameras.entries()]
@@ -205,7 +230,7 @@ export class ObjectDatabase {
 		fetch('tags', { signal: ctrl.signal })
 			.then(r => r.json())
 			.then((tags: Record<TagId, TagRecord>) => {
-				for (var key of Object.keys(this.Tags).filter(key => !(key in tags))) {
+				for (var key of [...this.Tags.keys()].filter(key => !(key in tags))) {
 					this.Tags.get(key).remove();
 					this.Tags.delete(key);
 				}
@@ -225,7 +250,7 @@ export class ObjectDatabase {
 		fetch('tags/found', { signal: ctrl.signal })
 			.then(r => r.json())
 			.then((tags: Record<TagIdent, FoundTagRecord>) => {
-				for (var key of Object.keys(this.FoundTags).filter(key => !(key in tags))) {
+				for (var key of [...this.FoundTags.keys()].filter(key => !(key in tags))) {
 					this.FoundTags.get(key).remove();
 					this.FoundTags.delete(key);
 				}
@@ -245,11 +270,12 @@ export class ObjectDatabase {
 		fetch('/cameras/list', { signal: ctrl.signal })
 			.then(r => r.json())
 			.then((cams: CamRecord[]) => {
-				const toRemove = Object.keys(this.Cameras).filter(key => cams.find(c => c.id === key));
+				const toRemove = new Set(this.Cameras.keys());
 				for (var record of cams) {
 					var cam = this.Cameras.get(record.id) ?? new CameraObject();
 					cam.set(record);
 					this.Cameras.set(record.id, cam);
+					toRemove.delete(record.id)
 				}
 				for (var key of toRemove) {
 					this.Cameras.get(key).remove();

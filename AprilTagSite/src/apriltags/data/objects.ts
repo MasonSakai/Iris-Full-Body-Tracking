@@ -3,7 +3,7 @@ import type { TagIdent, CameraId, TagId, CamRecord, TagRecord, FoundTagRecord } 
 // import { cams_obj, LoadCamModel, LoadTagModel } from '@apriltag/ui/models'
 import { CreateMatrix, CorrectMatrix } from '@apriltag/util'
 // import { PickHelper } from '@apriltag/PickHelper'
-import { ObjectSelector } from '@apriltag/ObjectSelector'
+import { ObjectSelector } from '@apriltag/ui/ObjectSelector'
 
 export class DisplayObject {
 	obj: Object3D

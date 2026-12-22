@@ -35,3 +35,7 @@
 		width: 80vw;
 	}
 }
+
+.modal-dialog:has(.popup-form) {
+	width: min-content !important;
+}
