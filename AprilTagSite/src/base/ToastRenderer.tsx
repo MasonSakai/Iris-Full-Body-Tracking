@@ -1,4 +1,4 @@
-import { useToast } from "@app/contexts";
+import { useToast } from "@app/Toasts";
 import { Col, Toast, ToastContainer } from "react-bootstrap";
 
 export function ToastRenderer() {

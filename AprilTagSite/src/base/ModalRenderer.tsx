@@ -1,10 +1,10 @@
 // ModalRenderer.tsx
 import React, { Suspense, use, useEffect, useRef, useState } from 'react';
 import { Modal } from 'react-bootstrap';
-import { ModalItemContext, useModalItem, useModals, type ModalResult } from '@app/contexts';
+import { ModalItemContext, useModalItem, useModals, type ModalResult } from '@app/Modals';
 
 export const ModalRenderer: React.FC = () => {
-	const { stack, setStack } = useModals();
+	const { stack, popModalItem } = useModals();
 
 	if (stack.length === 0) return null;
 
@@ -16,16 +16,14 @@ export const ModalRenderer: React.FC = () => {
 				const dialogZIndex = baseZIndex + 5;
 				const isTopModal = index === stack.length - 1;
 
-				const popModalItem = () => setStack(prev => prev.filter((_, i) => i !== index));
-
 				return (
 					<ModalItemContext.Provider key={item.key} value={{
-						index, isTopModal, popModalItem,
+						index, isTopModal, popModalItem: () => popModalItem(index),
 						modalCallback: item.callback
 					}}>
 						<Modal
 							show={true}
-							onHide={() => { popModalItem(); item.callback({ confirmed: false }); }}
+							onHide={() => { popModalItem(index); item.callback({ confirmed: false }); }}
 							backdrop={true}
 							keyboard={isTopModal}
 							enforceFocus={isTopModal}

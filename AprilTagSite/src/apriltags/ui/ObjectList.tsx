@@ -4,7 +4,8 @@ import { CameraObject, FoundTagObject, TagObject } from "@apriltag/data/objects"
 import type { CameraId, CamRecord, FoundTagRecord, TagId, TagIdent, TagRecord } from "@apriltag/data/network_objects";
 import type { Variant } from "react-bootstrap/esm/types";
 import { useSelection } from "@apriltag/ui/ObjectSelector";
-import { useModals, useToast } from "@app/contexts";
+import { useModals } from "@app/Modals";
+import { Toasts } from "@app/Toasts";
 
 type Detector = { id: string, name: string };
 type ObjectsContextType = {
@@ -287,9 +288,9 @@ export class ObjectDatabase {
 	};
 
 	static Scan = () => {
-		// var id = addToast({ msg: 'Running Scan...', title: 'Scanning', hide: false });
+		var id = Toasts.addToast({ msg: 'Running Scan...', title: 'Scanning', hide: false });
 		fetch('tags/scan?noreturn').then(() => {
-			// replaceToast(id, { msg: 'Scan Complete!', hide: true });
+			Toasts.replaceToast(id, { msg: 'Scan Complete!', hide: true });
 
 			ObjectDatabase.FetchTags();
 			ObjectDatabase.FetchFoundTags();

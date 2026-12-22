@@ -1,17 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createPortal } from 'react-dom';
 import { Col, Container, Navbar } from 'react-bootstrap';
-import { GlobalContext, SiteContext, ToastContext, type ToastType } from '@app/contexts';
-import { ModalProvider } from '@base/ModalContext';
+import { GlobalContext, SiteContext } from '@app/contexts';
 import { ModalRenderer } from '@base/ModalRenderer';
 import { ToastRenderer } from '@base/ToastRenderer';
+import { ToastContext, Toasts } from '@app/Toasts';
+import { ModalContext, Modals } from '@app/Modals';
 
 const readJson = (id: string) => JSON.parse(document.getElementById(id)?.textContent || '{}');
 
 function ShellApp() {
     const [PageComponent, setPageComponent] = useState(() => window.__CURRENT_PAGE__ || null);
-    const [toasts, setToasts] = useState<ToastType[]>([]);
+    const toasts = useSyncExternalStore(Toasts.Subscribe, () => Toasts.Snapshot);
+    const stack = useSyncExternalStore(Modals.Subscribe, () => Modals.Snapshot);
 
     const globalData = readJson('global-context-data');
     const siteData = readJson('site-context-data');
@@ -23,35 +25,10 @@ function ShellApp() {
         return () => window.removeEventListener('react:page-registered', onRegister);
     }, []);
 
-    const addToast = ({ msg, title, id=null, delay=3000, hide=true, destroy=true } : { msg: string, title?: string, id?: string, delay?: number, hide?: boolean, destroy?: boolean }) => {
-        id ??= crypto.randomUUID();
-        setToasts((prev) => [...prev, {
-            content: msg, title: title,
-            id: id,
-            delay: delay, hide: hide,
-            destroy: destroy
-        }])
-        return id;
-    };
-    const removeToast = (id: string) => {
-        setToasts((prev) => prev.filter((toast) => toast.id !== id));
-    };
-    const replaceToast = (id: string, { msg, title, delay, hide, destroy } : { msg: string, title?: string, delay?: number, hide?: boolean, destroy?: boolean }) => {
-        setToasts(prev => prev.map(t => (
-            t.id !== id ? t : {
-                content: msg, id: id,
-                title: title ?? t.title,
-                delay: delay ?? t.delay,
-                hide: hide ?? t.hide,
-                destroy: destroy ?? t.destroy
-            }
-        )));
-    }
-
   return (
         <GlobalContext.Provider value={globalData}>
-            <ToastContext.Provider value={{ toasts, addToast, removeToast, replaceToast }}>
-                <ModalProvider>
+            <ToastContext.Provider value={{ toasts, addToast: Toasts.addToast, removeToast: Toasts.removeToast, replaceToast: Toasts.replaceToast }}>
+                    <ModalContext.Provider value={{ stack, pushModal: Modals.pushModal, popModal: Modals.popModal, popModalItem: Modals.popModalItem, clearModals: Modals.clearModals }}>
                     {/* Persistent Outer Chrome */}
                     <Navbar expand='lg' bg='body-tertiary'>
                         <Container fluid>
@@ -77,7 +54,7 @@ function ShellApp() {
 
                     <ModalRenderer/>
                     <ToastRenderer/>
-                </ModalProvider>
+                </ModalContext.Provider>
             </ToastContext.Provider>
         </GlobalContext.Provider>
     );
