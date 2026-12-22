@@ -23,12 +23,12 @@ function ShellApp() {
         return () => window.removeEventListener('react:page-registered', onRegister);
     }, []);
 
-    const addToast = (msg: string, title?: string, id?: string, delay?: number, destroy = true) => {
+    const addToast = ({ msg, title, id=null, delay=3000, hide=true, destroy=true } : { msg: string, title?: string, id?: string, delay?: number, hide?: boolean, destroy?: boolean }) => {
         id ??= crypto.randomUUID();
         setToasts((prev) => [...prev, {
             content: msg, title: title,
             id: id,
-            delay: delay ?? 3000,
+            delay: delay, hide: hide,
             destroy: destroy
         }])
         return id;
@@ -36,10 +36,21 @@ function ShellApp() {
     const removeToast = (id: string) => {
         setToasts((prev) => prev.filter((toast) => toast.id !== id));
     };
+    const replaceToast = (id: string, { msg, title, delay, hide, destroy } : { msg: string, title?: string, delay?: number, hide?: boolean, destroy?: boolean }) => {
+        setToasts(prev => prev.map(t => (
+            t.id !== id ? t : {
+                content: msg, id: id,
+                title: title ?? t.title,
+                delay: delay ?? t.delay,
+                hide: hide ?? t.hide,
+                destroy: destroy ?? t.destroy
+            }
+        )));
+    }
 
   return (
         <GlobalContext.Provider value={globalData}>
-            <ToastContext.Provider value={{ toasts, addToast, removeToast }}>
+            <ToastContext.Provider value={{ toasts, addToast, removeToast, replaceToast }}>
                 <ModalProvider>
                     {/* Persistent Outer Chrome */}
                     <Navbar expand='lg' bg='body-tertiary'>

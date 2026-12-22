@@ -13,13 +13,15 @@ export type ToastType = {
     title?: string,
     id: string,
     delay: number,
+    hide: boolean,
     destroy: boolean
 }
 
 export type ToastContextType = {
 	toasts: ToastType[];
-    addToast: (msg: string, title?: string, id?: string, delay?: number, destroy?: boolean) => string;
+    addToast: ({} : { msg: string, title?: string, id?: string, delay?: number, hide?: boolean, destroy?: boolean }) => string;
 	removeToast: (id: string) => void;
+    replaceToast: (id: string, {} : { msg: string, title?: string, delay?: number, hide?: boolean, destroy?: boolean }) => void;
 }
 
 

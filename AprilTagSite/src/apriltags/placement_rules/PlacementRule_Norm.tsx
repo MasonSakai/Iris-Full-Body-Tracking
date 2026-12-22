@@ -9,6 +9,7 @@ import type { DisplayCardProps, IDisplayCard } from "@apriltag/ui/CardContext";
 import { FacingCorrection, PlacementRule } from "@apriltag/placement_rules/PlacementRule";
 import InputGroupText from "react-bootstrap/esm/InputGroupText";
 import type { Selectable } from "@apriltag/ui/object_selector";
+import { ObjectSelector } from "@apriltag/ObjectSelector";
 // import { CreateIdent } from "@apriltag/data/solver";
 // import { CameraObject } from "@apriltag/data/objects";
 
@@ -18,7 +19,7 @@ type NormMode_Axis = '+x' | '-x' | '+y' | '-y' | '+z' | '-z';
 function Display_PlacementRule_Norm({item, source}: DisplayCardProps<PlacementRule_Norm>) {
 	const { rules, addRule } = useRules();
 
-	const [selected, setSelected] = useState<Selectable>(item.target);// ?? ObjectSelector.get_selected());
+	const [selected, setSelected] = useState<Selectable>(item.target ?? ObjectSelector.Selected);
 	const [selMode, setSelMode] = useState(item.mode);
 	const [selModeAxis, setSelModeAxis] = useState(item.axis_mode);
 	const [pitch, setPitch] = useState(item.pitch);
@@ -57,7 +58,24 @@ function Display_PlacementRule_Norm({item, source}: DisplayCardProps<PlacementRu
 
 	useEffect(() => {
 		selectedRef.current?.focus();
-	}, [])
+	}, []);
+
+	const onSelectedFocus = () => {
+		item.OnSelect = (ev, obj) => {
+			setSelected(obj);
+			item.name = `Facing (${obj.get_name()})`;
+			return true;
+		}
+	}
+	const onSelectedBlur = (ev: React.FocusEvent<HTMLInputElement>) => {
+		let related = ev.relatedTarget;
+		if (related instanceof HTMLElement && related.hasAttribute('data-keepfocus')) {
+			ev.preventDefault();
+			selectedRef.current?.focus();
+			return;
+		}
+		item.OnSelect = () => false;
+	}
 
 	return (
 		<DisplayCard
@@ -69,10 +87,8 @@ function Display_PlacementRule_Norm({item, source}: DisplayCardProps<PlacementRu
 			>
 				<Form.Control
 					type='text' readOnly placeholder=""
-					value={selected?.get_name()}
-					ref={selectedRef}
-					onFocus={() => console.log("TODO: PlacementRule_Norm Selected")}
-					onBlur={() => console.log("TODO: PlacementRule_Norm Selected")}
+					value={selected?.get_name() ?? ''} ref={selectedRef}
+					onFocus={onSelectedFocus} onBlur={onSelectedBlur}
 				/>
 			</FloatingLabel>
 

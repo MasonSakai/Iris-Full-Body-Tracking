@@ -1,7 +1,7 @@
 
 
 export type TagIdent = string;
-export type TagID = string;
+export type TagId = string;
 export type CameraId = string;
 
 export type CamRecord = {
@@ -34,6 +34,6 @@ export type TagRecord = {
 export type FoundTagRecord = Record<CameraId, FoundTagDetails>;
 
 export type ScanResults = {
-	known: Record<TagID, TagRecord>,
+	known: Record<TagId, TagRecord>,
 	found: Record<TagIdent, FoundTagRecord>
 };

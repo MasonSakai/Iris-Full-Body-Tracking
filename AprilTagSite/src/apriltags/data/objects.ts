@@ -1,14 +1,12 @@
 import { Object3D, Matrix4, Vector3 } from 'three'
-import type { TagIdent, CameraId, TagID, CamRecord, TagRecord, FoundTagRecord } from '@apriltag/data/network_objects'
-import { cams_obj, LoadCamModel, LoadTagModel } from '@apriltag/ui/models'
+import type { TagIdent, CameraId, TagId, CamRecord, TagRecord, FoundTagRecord } from '@apriltag/data/network_objects'
+// import { cams_obj, LoadCamModel, LoadTagModel } from '@apriltag/ui/models'
 import { CreateMatrix, CorrectMatrix } from '@apriltag/util'
-import { PickHelper } from '@apriltag/PickHelper'
-import { ObjectSelector } from '@apriltag/ui/object_selector'
+// import { PickHelper } from '@apriltag/PickHelper'
+import { ObjectSelector } from '@apriltag/ObjectSelector'
 
 export class DisplayObject {
 	obj: Object3D
-	list_el: HTMLButtonElement
-	num_el: HTMLSpanElement
 
 	protected showing_preview: boolean = false;
 	transform: Matrix4;
@@ -41,19 +39,16 @@ export class CameraObject extends DisplayObject {
 	active: string | false
 
 	tags = {
-		known: new Set<TagID>(),
+		known: new Set<TagId>(),
 		found: new Set<TagIdent>()
 	}
 
-	async set(el: HTMLButtonElement, cam: CamRecord) {
-		this.list_el = el;
-		this.num_el = el.lastElementChild as HTMLSpanElement;
+	public set(cam: CamRecord) {
 		this.name = cam.name;
 		this.id = cam.id;
-		this.fetch_tags();
-		await this.get_obj();
-		this.set_transform(CreateMatrix(cam.transform));
-		this.set_active(cam.active);
+		this.active = cam.active;
+		// this.fetch_tags();
+		// this.get_obj().then(() => this.set_transform(CreateMatrix(cam.transform)));
 	}
 
 	fetch_tags() {
@@ -67,8 +62,6 @@ export class CameraObject extends DisplayObject {
 		for (const [ident, tag] of found_tag_list)
 			if (tag.detections.has(this.id))
 				this.tags.found.add(ident)
-
-		this.update_count();
 	}
 
 	async get_obj() {
@@ -79,27 +72,12 @@ export class CameraObject extends DisplayObject {
 		return this.obj;
 	}
 
-	set_active(active: string | false) {
-		this.active = active;
-
-		this.num_el.classList.toggle('text-bg-danger', !!active);
-		this.num_el.classList.toggle('text-bg-secondary', !active);
-
-		this.update_count();
-	}
-
-	update_count() {
-		var num = this.tags.known.size + this.tags.found.size;
-		this.num_el.innerText = num > 0 ? num.toString() : (this.active ? '\u00A0' : null);
-	}
-
 	remove() {
 		if (this.obj) {
 			this.obj.removeFromParent();
 			PickHelper.removeListener(this.obj);
 		}
-		if (ObjectSelector.is_selected(this)) ObjectSelector.deselect(null, 'delete');
-		camera_list.delete(this.id)
+		if (ObjectSelector.IsSelected(this)) ObjectSelector.Deselect(null, 'delete');
 	}
 
 	get_name() { return this.name; }
@@ -133,29 +111,23 @@ export class ATagObject extends DisplayObject {
 	set_transform(mat: Matrix4, preview: boolean = false, size: number = this.size) {
 		return super.set_transform(mat, preview, size);
 	}
-
-	update_count() {
-		this.num_el.innerText = this.detections.size.toString();
-	}
 }
 
 export class TagObject extends ATagObject {
 	name: string
-	id: TagID
+	id: TagId
 
 	static: boolean
 
 	detections: Map<CameraId, TagDetection> = new Map()
 
-	async set(el: HTMLButtonElement, id: string, d_tag: TagRecord) {
-		this.list_el = el;
-		this.num_el = el.lastElementChild as HTMLSpanElement;
-
+	set(id: string, d_tag: TagRecord) {
 		this.id = id;
 
 		this.name = d_tag.name;
 		this.ident = d_tag.ident;
 		this.size = d_tag.size;
+		this.static = d_tag.static;
 		this.detections.clear();
 
 		for (const [id, d] of Object.entries(d_tag.detections)) {
@@ -167,18 +139,7 @@ export class TagObject extends ATagObject {
 			this.detections.set(id, det);
 		}
 
-		await this.get_obj();
-		this.set_transform(CreateMatrix(d_tag.transform));
-		this.set_static(d_tag.static);
-	}
-
-	set_static(is_static: boolean) {
-		this.static = is_static;
-
-		this.num_el.classList.toggle('text-bg-warning', is_static);
-		this.num_el.classList.toggle('text-bg-secondary', !is_static);
-
-		this.update_count();
+		// this.get_obj().then(() => this.set_transform(CreateMatrix(d_tag.transform)));
 	}
 
 	remove() {
@@ -186,8 +147,7 @@ export class TagObject extends ATagObject {
 			this.obj.removeFromParent();
 			PickHelper.removeListener(this.obj);
 		}
-		if (ObjectSelector.is_selected(this)) ObjectSelector.deselect(null, 'delete');
-		tag_list.delete(this.id)
+		if (ObjectSelector.IsSelected(this)) ObjectSelector.Deselect(null, 'delete');
 	}
 
 	get_name() { return this.name; }
@@ -197,10 +157,7 @@ export class FoundTagObject extends ATagObject {
 	detections: Map<CameraId, FoundTagDetection> = new Map()
 
 
-	async set(el: HTMLButtonElement, ident: string, d_tag: FoundTagRecord) {
-		this.list_el = el;
-		this.num_el = el.lastElementChild as HTMLSpanElement;
-
+	set(ident: string, d_tag: FoundTagRecord) {
 		this.ident = ident;
 		this.detections.clear();
 
@@ -219,9 +176,7 @@ export class FoundTagObject extends ATagObject {
 
 		this.size = Number(Object.keys(sizes).reduce((a, b) => sizes[a] > sizes[b] ? a : b) || this.size);
 
-		await this.get_obj();
-		this.set_transform(null);
-		this.update_count();
+		// this.get_obj().then(() => this.set_transform(null));
 	}
 
 	remove() {
@@ -229,13 +184,8 @@ export class FoundTagObject extends ATagObject {
 			this.obj.removeFromParent();
 			PickHelper.removeListener(this.obj);
 		}
-		if (ObjectSelector.is_selected(this)) ObjectSelector.deselect(null, 'delete');
-		found_tag_list.delete(this.ident)
+		if (ObjectSelector.IsSelected(this)) ObjectSelector.Deselect(null, 'delete');
 	}
 
 	get_name() { return this.ident; }
 }
-
-export let tag_list = new Map<TagID, TagObject>()
-export let found_tag_list = new Map<TagIdent, FoundTagObject>()
-export let camera_list = new Map<CameraId, CameraObject>()

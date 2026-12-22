@@ -19,6 +19,10 @@ export abstract class PlacementRule implements IDisplayCard {
 	public static Icon: string = null;
 	public static Tooltip: string = null;
 
+	static #opened: PlacementRule = null;
+	public static get Opened() { return this.#opened; }
+	public OnSelect: (ev: PointerEvent | MouseEvent, obj: Selectable) => boolean = () => false;
+
 	#name: string = null;
 	#listeners = new Set<() => void>();
 
@@ -45,13 +49,13 @@ export abstract class PlacementRule implements IDisplayCard {
 
 	can_rename = false;
 
-	on_select: (ev: PointerEvent | MouseEvent, obj: Selectable) => boolean = () => false;
-
 	public jsonify(): any {
 		return { target: CreateIdent(this.target), weight: this.weight }
 	}
 
 	abstract readonly CardComponent: React.ComponentType<DisplayCardProps<any>>;
+	public OnOpen(this: PlacementRule, source: any) { PlacementRule.#opened = this; } 
+	public OnClose() { PlacementRule.#opened = null; }
 }
 
 type OffsetAxis = 'x' | 'y' | 'z' | 'normal';
