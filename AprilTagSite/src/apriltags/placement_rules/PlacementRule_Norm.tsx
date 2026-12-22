@@ -17,7 +17,7 @@ import { ObjectSelector } from "@apriltag/ui/ObjectSelector";
 type NormMode = 'axis' | 'angle';
 type NormMode_Axis = '+x' | '-x' | '+y' | '-y' | '+z' | '-z';
 function Display_PlacementRule_Norm({item, source}: DisplayCardProps<PlacementRule_Norm>) {
-	const { rules, addRule } = useRules();
+	const { addRule } = useRules();
 
 	const [selected, setSelected] = useState<Selectable>(item.target ?? ObjectSelector.Selected);
 	const [selMode, setSelMode] = useState(item.mode);

@@ -3,6 +3,7 @@ import { ButtonGroup, ButtonToolbar, ListGroup, ListGroupItem, Tooltip } from "r
 import { type PlacementRuleStatic } from "@apriltag/placement_rules/PlacementRule";
 import { PlacementRule_Norm } from "@apriltag/placement_rules/PlacementRule_Norm";
 import { useCard } from "@apriltag/ui/CardContext";
+import { PlacementRule_Offset } from "./PlacementRule_Offset";
 
 function RuleMaker({ ruleClass }: {ruleClass: PlacementRuleStatic}) {
 	const { openCard } = useCard();
@@ -25,8 +26,7 @@ export function RuleMakerToolbar() {
 		<ButtonToolbar className='border-bottom border-2'>
 			<ButtonGroup>
 				<RuleMaker ruleClass={PlacementRule_Norm} />
-				<button id="tool-offset" type="button" className="btn bi bi-arrow-bar-up"
-						data-bs-toggle="tooltip" data-bs-title="Offset"></button>
+				<RuleMaker ruleClass={PlacementRule_Offset} />
 			</ButtonGroup>
 			<div className="vr"></div>
 			<ButtonGroup>

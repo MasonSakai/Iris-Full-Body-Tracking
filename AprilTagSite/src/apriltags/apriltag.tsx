@@ -3,8 +3,8 @@ import { registerPage } from '../common/contexts';
 import { Col, Container, ListGroup, ListGroupItem, Row, Tooltip } from 'react-bootstrap';
 import { RulesProvider } from './data/RuleContext';
 import { CardProvider, CardRenderer } from './ui/CardContext';
-import { RuleList } from './ui/RuleList';
-import { RuleMakerToolbar } from './ui/RuleMakerToolbar';
+import { RuleList } from './placement_rules/RuleList';
+import { RuleMakerToolbar } from './placement_rules/RuleMakerToolbar';
 import { SelectionProvider } from './ui/ObjectSelector';
 import { ObjectsProvider, ObjectsList } from './ui/ObjectList';
 
