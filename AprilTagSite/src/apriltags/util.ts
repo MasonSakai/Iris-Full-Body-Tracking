@@ -31,6 +31,8 @@ export function CreateMatrix(transform: number[][] | number[] | null): THREE.Mat
 }
 
 export function CorrectMatrix(mat: THREE.Matrix4): THREE.Matrix4 {
+    if (!mat) return mat;
+    
     const corrective = new THREE.Matrix4().set(
         1, 0, 0, 0,
         0, -1, 0, 0,
@@ -64,4 +66,16 @@ export function mapRecord<K extends string | number | symbol, V, NewV>(
         acc[key as K] = callback(value as V, key as K);
         return acc;
     }, {} as Record<K, NewV>);
+}
+
+export function formatMetric(meters: number) {
+    const isUnderOneMeter = Math.abs(meters) < 1;
+    const value = isUnderOneMeter ? meters * 100 : meters;
+    const unit = isUnderOneMeter ? 'centimeter' : 'meter';
+
+    return new Intl.NumberFormat('en-US', {
+        style: 'unit',
+        unit: unit,
+        maximumFractionDigits: 2,
+    }).format(value);
 }

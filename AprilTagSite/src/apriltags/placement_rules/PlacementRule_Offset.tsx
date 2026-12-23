@@ -44,6 +44,10 @@ const { addRule } = useRules();
 
 	const onSelectedFocus = () => {
 		item.OnSelect = (ev, obj) => {
+			if (obj === null) {
+				selectedRef.current?.blur();
+				return true;
+			}
 			setSelected(obj);
 			item.name = `Offset (${obj.get_name()})`;
 			return true;
@@ -51,7 +55,7 @@ const { addRule } = useRules();
 	}
 	const onSelectedBlur = (ev: React.FocusEvent<HTMLInputElement>) => {
 		let related = ev.relatedTarget;
-		if (related instanceof HTMLElement && related.hasAttribute('data-keepfocus')) {
+		if (related instanceof HTMLElement && related.closest('[data-keepfocus]') !== null) {
 			ev.preventDefault();
 			selectedRef.current?.focus();
 			return;

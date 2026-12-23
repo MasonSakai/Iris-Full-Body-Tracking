@@ -8,16 +8,6 @@ import { useModals } from "@app/Modals";
 import { Toasts } from "@app/Toasts";
 
 type Detector = { id: string, name: string };
-type ObjectsContextType = {
-	Cameras:	ReadonlyMap<CameraId, CameraObject>;
-	Tags:		ReadonlyMap<TagId, TagObject>;
-	FoundTags:	ReadonlyMap<TagIdent, FoundTagObject>;
-	Detectors:	Detector[];
-}
-
-const ObjectsContext = createContext<ObjectsContextType | null>(null);
-export const useObjects = () => useContext(ObjectsContext);
-
 
 function ObjectListItem({
 	name, selected=false, count=null,
@@ -49,6 +39,15 @@ export function ObjectsList() {
 	const { Cameras, Tags, FoundTags, Detectors } = useObjects();
 	const { pushModal } = useModals();
 
+	const refresh = () => {
+		ObjectDatabase.FetchCameras();
+		ObjectDatabase.FetchDetectors();
+		ObjectDatabase.FetchTags();
+		ObjectDatabase.FetchFoundTags();
+		ObjectDatabase.Scan();
+	};
+	useEffect(refresh, []);
+
 	const openDetector = (id: string) => {
 		pushModal({ type: "html", href: `detectors/${id}` })
 			.then(() => ObjectDatabase.FetchDetectors())
@@ -56,21 +55,6 @@ export function ObjectsList() {
 	const newDetector = () => {
 		pushModal({ type: 'html', href: '/apriltag/detectors/new'})
 			.then(() => ObjectDatabase.FetchDetectors())
-	}
-
-	const openTag = (id: string) => {
-		pushModal({ type: "html", href: `tags/${id}` })
-			.then(() => ObjectDatabase.FetchTags())
-	};
-
-	const openFoundTag = (id: string) => {
-		pushModal({ type: "html", href: `tags/found/${id}` })
-			.then(() => { ObjectDatabase.FetchFoundTags(); ObjectDatabase.FetchTags(); })
-	};
-
-	const openCam = (id: string) => {
-		pushModal({ type: "html", href: `/cameras/${id}` })
-			.then(() => ObjectDatabase.FetchCameras())
 	};
 	const newCam = () => {
 		pushModal({ type: 'html', href: '/cameras/new'})
@@ -80,7 +64,8 @@ export function ObjectsList() {
 	return (
 		<Col xs='auto' className='border-start border-2 tag-list d-flex flex-column'>
 			<ListGroup variant='flush'>
-				<Button variant='outline-secondary' className='list-group-item' onClick={() => ObjectDatabase.Scan()}>Refresh</Button>
+				{/* @ts-expect-error TS2590 polymorphic union complexity */}
+				<Button variant='outline-secondary' className='list-group-item' onClick={refresh}>Refresh</Button>
 
 				<ListGroupItem variant='light' className='d-flex justify-content-between align-items-center'>
 						Detectors
@@ -109,7 +94,7 @@ export function ObjectsList() {
 								key={id} name={tag.get_name()} count={tag.detections.size}
 								countBg={ tag.static ? 'warning' : 'secondary' }
 								onClick={(ev) => Select(ev, tag, 'list')}
-								onContext={(ev) => { ev.preventDefault(); openTag(id); }}
+								onContext={(ev) => { ev.preventDefault(); tag.OpenModal(); }}
 								selected={IsSelected(tag)}
 							/>
 						))
@@ -125,7 +110,7 @@ export function ObjectsList() {
 							<ObjectListItem 
 								key={ident} name={tag.get_name()} count={tag.detections.size}
 								onClick={(ev) => Select(ev, tag, 'list')}
-								onContext={(ev) => { ev.preventDefault(); openFoundTag(ident); }}
+								onContext={(ev) => { ev.preventDefault(); tag.OpenModal(); }}
 								selected={IsSelected(tag)}
 							/>
 						))
@@ -147,7 +132,7 @@ export function ObjectsList() {
 									count={count > 0 ? count : (cam.active ? '\u00A0' : null)}
 									countBg={ cam.active ? 'danger' : 'secondary' }
 									onClick={(ev) => Select(ev, cam, 'list')}
-									onContext={(ev) => { ev.preventDefault(); openCam(id); }}
+									onContext={(ev) => { ev.preventDefault(); cam.OpenModal(); }}
 									selected={IsSelected(cam)}
 								/>
 							)
@@ -215,8 +200,8 @@ export class ObjectDatabase {
 		ObjectDatabase.#detListeners.forEach(l => l());
 	}
 	
-	static FetchDetectors = () => {
-		const ctrl = new AbortController();
+	static FetchDetectors = (ctrl: AbortController = null) => {
+		ctrl ??= new AbortController();
 		fetch('detectors', { signal: ctrl.signal })
 			.then(r => r.json())
 			.then((d: Detector[]) => {
@@ -226,8 +211,8 @@ export class ObjectDatabase {
 		return () => ctrl.abort();
 	};
 
-	static FetchTags = () => {
-		const ctrl = new AbortController();
+	static FetchTags = (ctrl: AbortController = null) => {
+		ctrl ??= new AbortController();
 		fetch('tags', { signal: ctrl.signal })
 			.then(r => r.json())
 			.then((tags: Record<TagId, TagRecord>) => {
@@ -237,7 +222,7 @@ export class ObjectDatabase {
 				}
 				Object.entries(tags)
 					.forEach(([id, record]) => {
-						var tag = this.Tags.get(id)! ?? new TagObject();
+						var tag = this.Tags.get(id) ?? new TagObject();
 						tag.set(id, record);
 						this.Tags.set(id, tag);
 					});
@@ -246,8 +231,8 @@ export class ObjectDatabase {
 		return () => ctrl.abort();
 	};
 
-	static FetchFoundTags = () => {
-		const ctrl = new AbortController();
+	static FetchFoundTags = (ctrl: AbortController = null) => {
+		ctrl ??= new AbortController();
 		fetch('tags/found', { signal: ctrl.signal })
 			.then(r => r.json())
 			.then((tags: Record<TagIdent, FoundTagRecord>) => {
@@ -257,7 +242,7 @@ export class ObjectDatabase {
 				}
 				Object.entries(tags)
 					.forEach(([ident, record]) => {
-						var tag = this.FoundTags.get(ident)! ?? new FoundTagObject();
+						var tag = this.FoundTags.get(ident) ?? new FoundTagObject();
 						tag.set(ident, record);
 						this.FoundTags.set(ident, tag);
 					});
@@ -266,8 +251,15 @@ export class ObjectDatabase {
 		return () => ctrl.abort();
 	};
 
-	static FetchCameras = () => {
-		const ctrl = new AbortController();
+	static FetchTagsAndFound = (ctrl: AbortController = null) => {
+		ctrl ??= new AbortController();
+		this.FetchTags(ctrl);
+		this.FetchFoundTags(ctrl);
+		return () => ctrl.abort();
+	};
+
+	static FetchCameras = (ctrl: AbortController = null) => {
+		ctrl ??= new AbortController();
 		fetch('/cameras/list', { signal: ctrl.signal })
 			.then(r => r.json())
 			.then((cams: CamRecord[]) => {
@@ -298,23 +290,11 @@ export class ObjectDatabase {
 	};
 }
 
-export function ObjectsProvider({ children }: { children: ReactNode }) {
+export function useObjects() {
 	const Cameras	= useSyncExternalStore(ObjectDatabase.SubscribeCameras,		() => ObjectDatabase.CamerasSnapshot);
 	const Tags		= useSyncExternalStore(ObjectDatabase.SubscribeTags,		() => ObjectDatabase.TagsSnapshot);
 	const FoundTags	= useSyncExternalStore(ObjectDatabase.SubscribeFoundTags,	() => ObjectDatabase.FoundTagsSnapshot);
 	const Detectors	= useSyncExternalStore(ObjectDatabase.SubscribeDetectors,	() => ObjectDatabase.DetectorsSnapshot);
 
-	useEffect(() => {
-		ObjectDatabase.FetchCameras();
-		ObjectDatabase.FetchDetectors();
-		ObjectDatabase.FetchTags();
-		ObjectDatabase.FetchFoundTags();
-		ObjectDatabase.Scan();
-	}, []);
-
-	return (
-		<ObjectsContext.Provider value={{ Cameras, Tags, FoundTags, Detectors }}>
-			{ children }
-		</ObjectsContext.Provider>
-	);
+	return { Cameras, Tags, FoundTags, Detectors };
 }
