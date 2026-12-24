@@ -1,15 +1,18 @@
-
 import { clamp } from 'three/src/math/MathUtils.js';
 import { type CameraId } from '@apriltag/data/network_objects';
-import { CameraObject, TagDetection, TagObject, FoundTagObject, camera_list, tag_list, found_tag_list } from '@apriltag/data/objects';
+import { CameraObject, type TagDetection, TagObject, FoundTagObject } from '@apriltag/data/objects';
 import { jsonifyMatrix } from '@apriltag/util';
-import { type Selectable } from '@apriltag/ui/object_selector';
-import { RuleHandler } from '@apriltag/ui/placement_rules';
-import { Toasts } from '@apriltag/toasts';
+import { type Selectable } from '@apriltag/ui/ObjectSelector';
+import { ObjectDatabase } from '@apriltag/ui/ObjectList';
+import { Toasts } from "@app/Toasts";
+import type { Matrix4 } from "three";
+import { CreateMatrix } from "@apriltag/util";
+import { ComponentCard, ResultCard } from '@apriltag/ui/LocalizerResults';
+import type { IDisplayCard } from '@apriltag/ui/CardContext';
 
 export type SolverIdent = [string, 'camera' | 'tag' | 'found']; // | 'pinned'];
 
-type SolverObject = { ident: SolverIdent, previous_pose: number[][] | null, static: boolean };
+export type SolverObject = { ident: SolverIdent, previous_pose: number[][] | null, static: boolean };
 
 export function CreateIdent(obj: Selectable): SolverIdent {
 	switch (true) {
@@ -26,11 +29,11 @@ export function CreateIdent(obj: Selectable): SolverIdent {
 export function ParseIdent(ident: SolverIdent): Selectable {
 	switch (ident[1]) {
 		case 'camera':
-			return camera_list.get(ident[0]);
+			return ObjectDatabase.Cameras.get(ident[0]);
 		case 'tag':
-			return tag_list.get(ident[0]);
+			return ObjectDatabase.Tags.get(ident[0]);
 		case 'found':
-			return found_tag_list.get(ident[0]);
+			return ObjectDatabase.FoundTags.get(ident[0]);
 		default:
 			ident[1] satisfies never;
 	}
@@ -73,7 +76,7 @@ function jsonify_Detection(tag: SolverIdent, cam: CameraId, det: TagDetection): 
 	}
 }
 
-export type resp_ConnectedComponent = {
+type resp_ConnectedComponent = {
 	id: number,
 	members: number[],
 	root: number,
@@ -82,14 +85,14 @@ export type resp_ConnectedComponent = {
 	relative_solved: boolean
 }
 
-export type ConstraintAnalysis = {
+type ConstraintAnalysis = {
 	component_id: number,
 	total_rank: number,
 	translation_rank: number,
 	rotation_rank: number,
 }
 
-export type resp_OptimizationResult = {
+type resp_OptimizationResult = {
 	success: boolean,
 	iterations: number,
 	time: number,
@@ -100,7 +103,7 @@ export type resp_OptimizationResult = {
 	constraint_analysis: Record<number, ConstraintAnalysis>
 }
 
-export type resp_SolverResponse = {
+type resp_SolverResponse = {
 	objects: Record<number, SolverIdent>,
 	graph: Record<number, number[]>,
 	traversal: {
@@ -114,43 +117,227 @@ export type resp_SolverResponse = {
 	time: number
 }
 
-let timeout = null;
-export async function RequestLocalization() {
 
-	if (timeout) clearTimeout(timeout);
-	let toast = Toasts.GetReusableToast('RequestLocalization') ??
-		Toasts.CreateReusableToast('RequestLocalization', null, { autohide: false, show: false });
+class SolverMap<T> {
+	private internalMap: Map<string, T>;
 
-	toast.el_body.innerText = 'Requesting Localization...';
-	toast.toast.show();
+	private toKey(ident: SolverIdent): string {
+		return JSON.stringify(ident); // Bulletproof serialization for simple values
+	}
 
-	let detections: Detection[] = [];
-	let objects: SolverObject[] = [];
+	private fromKey(str: string): SolverIdent {
+		return JSON.parse(str);
+	}
 
-	objects.push(...Array.from(camera_list.values(), jsonify_SolverObject));
+	constructor(entries?: readonly (readonly [SolverIdent, T])[] | null) {
+		this.internalMap = new Map<string, T>(entries.map(([k, v]) => [this.toKey(k), v]));
+	}
 
-	tag_list.forEach((tag) => {
-		objects.push(jsonify_SolverObject(tag));
-		detections.push(...Array.from(tag.detections.entries(), ([cam, det]) => jsonify_Detection([tag.id, 'tag'], cam, det)))
-	});
+	set(key: SolverIdent, value: T): this {
+		this.internalMap.set(this.toKey(key), value);
+		return this;
+	}
 
-	found_tag_list.forEach((tag) => {
-		objects.push(jsonify_SolverObject(tag));
-		detections.push(...Array.from(tag.detections.entries(), ([cam, det]) => jsonify_Detection([tag.ident, 'found'], cam, det)))
-	});
+	get(key: SolverIdent): T | undefined {
+		return this.internalMap.get(this.toKey(key));
+	}
 
-	let rules = RuleHandler.jsonify();
+	has(key: SolverIdent): boolean {
+		return this.internalMap.has(this.toKey(key));
+	}
 
-	let resp: resp_SolverResponse = await (await fetch('localizer', {
-		method: 'POST',
-		headers: {
-			'Content-Type': 'application/json'
-		},
-		body: JSON.stringify({ detections: detections, objects: objects, rules: rules })
-	})).json();
+	forEach(callbackfn: (value: T, key: SolverIdent) => void, thisArg?: any) {
+		return this.internalMap.forEach((v, k) => callbackfn(v, this.fromKey(k)), thisArg);
+	}
+}
 
-	toast.el_body.innerText = `Localization Complete in ${(resp.time * 1000).toPrecision(3)}ms`;
-	timeout = setTimeout(() => toast.toast.hide(), 2500);
+class SolverSet {
+	private internalSet: Set<string>;
 
-	return resp;
+	private toKey(ident: SolverIdent): string {
+		return JSON.stringify(ident); // Bulletproof serialization for simple values
+	}
+
+	private fromKey(str: string): SolverIdent {
+		return JSON.parse(str);
+	}
+
+	constructor(entries?: readonly SolverIdent[] | null) {
+		this.internalSet = new Set<string>(entries.map((k) => this.toKey(k)));
+	}
+
+	add(key: SolverIdent): this {
+		this.internalSet.add(this.toKey(key));
+		return this;
+	}
+
+	has(key: SolverIdent): boolean {
+		return this.internalSet.has(this.toKey(key));
+	}
+
+	size() {
+		return this.internalSet.size;
+	}
+}
+
+
+export class ConnectedComponent implements IDisplayCard {
+	result: SolverResult
+
+	id: number
+	members: SolverSet
+	root: SolverIdent
+	has_detection: boolean
+	has_rules: boolean
+	relative_solved: boolean
+
+	constructor(result: SolverResult, data: resp_ConnectedComponent, idents: Record<number, SolverIdent>) {
+		this.result = result;
+
+		this.id = data.id;
+		this.members = new SolverSet(data.members.map((i) => idents[i]));
+		this.root = idents[data.root];
+		this.has_detection = data.has_detection;
+		this.has_rules = data.has_rules;
+		this.relative_solved = data.relative_solved;
+	}
+
+	public readonly CardComponent = ComponentCard;
+	public readonly CardId = crypto.randomUUID();
+	public get Name() {
+		let root = ParseIdent(this.root);
+		let n_members = this.members.size() - 1;
+		return root.get_name() + (n_members ? ` (+${n_members})` : '');
+	}
+}
+
+export class OptimizationResult implements IDisplayCard {
+	result: SolverResult;
+
+	success: boolean
+	iterations: number
+	time: number
+	initial_cost: number
+	final_cost: number
+	initial_residual_norm: number
+	final_residual_norm: number
+	constraint_analysis: Record<number, ConstraintAnalysis>
+
+	public readonly CardComponent = ResultCard;
+	public readonly CardId = crypto.randomUUID();
+
+	constructor(result: SolverResult, data: resp_OptimizationResult) {
+		this.result = result;
+
+		this.success = data.success;
+		this.iterations = data.iterations;
+		this.time = data.time;
+		this.initial_cost = data.initial_cost;
+		this.final_cost = data.final_cost;
+		this.initial_residual_norm = data.initial_residual_norm;
+		this.final_residual_norm = data.final_residual_norm;
+		this.constraint_analysis = data.constraint_analysis;
+	}
+}
+
+
+export class SolverResult {
+
+	graph: SolverMap<SolverIdent[]>
+	traversal: {
+		roots: SolverIdent[],
+		components: Record<number, ConnectedComponent>,
+		path_costs: SolverMap<number>
+	}
+	relative: Record<number, OptimizationResult>
+	world: OptimizationResult
+	poses: SolverMap<Matrix4>
+	time: number
+
+	constructor(data: resp_SolverResponse) {
+
+		this.graph = new SolverMap(Object.entries(data.graph).map(([k, v]) => [data.objects[k], v.map((i) => data.objects[i])]));
+
+		this.traversal = {
+			roots: data.traversal.roots.map((i) => data.objects[i]),
+			components: Object.values(data.traversal.components)
+				.map((conn) => new ConnectedComponent(this, conn, data.objects)),
+			path_costs: new SolverMap(
+				Object.entries(data.traversal.path_costs)
+					.map(([key, value]) => [data.objects[key], value])
+			)
+		};
+
+		this.relative = Object.values(data.relative)
+			.map((resp) => new OptimizationResult(this, resp));
+
+		this.world = new OptimizationResult(this, data.world);
+
+		this.poses = new SolverMap(
+			Object.entries(data.poses)
+				.map(([key, value]) => [data.objects[key], CreateMatrix(value)])
+		);
+
+		this.time = data.time;
+	}
+
+	Apply() {
+
+	}
+
+
+	public static LatestResult: SolverResult = null;
+	static #listeners = new Set<() => void>();
+	public static NotifyChange() { this.#listeners.forEach(l => l()); }
+	public static Subscribe(listener: () => void) {
+		SolverResult.#listeners.add(listener);
+		return () => SolverResult.#listeners.delete(listener);
+	}
+	static Clear() {
+		SolverResult.LatestResult = null;
+		SolverResult.NotifyChange();
+	}
+	static async RequestLocalization(setLatest = true) {
+		const toast = Toasts.addToast({
+			msg: 'Requesting Localization...',
+			title: 'Localization Solver',
+			hide: false
+		});
+
+		let detections: Detection[] = [];
+		let objects: SolverObject[] = [];
+
+		objects.push(...Array.from(ObjectDatabase.Cameras.values(), jsonify_SolverObject));
+
+		ObjectDatabase.Tags.forEach((tag) => {
+			objects.push(jsonify_SolverObject(tag));
+			detections.push(...Array.from(tag.detections.entries(), ([cam, det]) => jsonify_Detection([tag.id, 'tag'], cam, det)))
+		});
+
+		ObjectDatabase.FoundTags.forEach((tag) => {
+			objects.push(jsonify_SolverObject(tag));
+			detections.push(...Array.from(tag.detections.entries(), ([cam, det]) => jsonify_Detection([tag.ident, 'found'], cam, det)))
+		});
+
+		let rules = [];// = Rule.jsonify();
+		console.warn('TODO: Add rules to solver');
+
+		let resp = new SolverResult(await (await fetch('localizer', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ detections: detections, objects: objects, rules: rules })
+		})).json());
+
+		Toasts.replaceToast(toast, {
+			msg: `Localization Completed in ${(resp.time * 1000).toPrecision(3)}ms`,
+			hide: true
+		});
+
+		if (setLatest) {
+			this.LatestResult = resp;
+			this.NotifyChange();
+		}
+
+		return resp;
+	}
 }

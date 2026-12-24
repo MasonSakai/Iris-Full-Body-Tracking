@@ -1,5 +1,5 @@
 import { useRules } from "@apriltag/data/RuleContext";
-import { ButtonGroup, ButtonToolbar, ListGroup, ListGroupItem, Tooltip } from "react-bootstrap";
+import { ButtonGroup, ButtonToolbar, ListGroup, ListGroupItem, OverlayTrigger, Tooltip } from "react-bootstrap";
 import { type PlacementRuleStatic } from "@apriltag/placement_rules/PlacementRule";
 import { PlacementRule_Norm } from "@apriltag/placement_rules/PlacementRule_Norm";
 import { useCard } from "@apriltag/ui/CardContext";
@@ -13,10 +13,17 @@ function RuleMaker({ ruleClass }: {ruleClass: PlacementRuleStatic}) {
 	}
 
 	return (
-		<button id="tool-norm" type="button" className={`btn bi ${ruleClass.Icon}`}
-			data-bs-toggle="tooltip" data-bs-title={ruleClass.Tooltip}
-			onClick={create_rule}
-		/>
+		<OverlayTrigger
+			trigger={["focus", "hover"]}
+			placement="bottom"
+			delay={{ show: 250, hide: 400 }}
+			overlay={<Tooltip>{ruleClass.Tooltip}</Tooltip>}
+		>
+			<button id="tool-norm" type="button" className={`btn bi ${ruleClass.Icon}`}
+				data-bs-toggle="tooltip" data-bs-title={ruleClass.Tooltip}
+				onClick={create_rule}
+			/>
+		</OverlayTrigger>
 	);
 }
 

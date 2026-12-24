@@ -1,14 +1,16 @@
 import { OrbitControls, PerspectiveCamera } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
-import { useRef } from "react";
+import { useRef, useSyncExternalStore } from "react";
 import { ObjectDatabase, useObjects } from "@apriltag/ui/ObjectList";
 import { useSelection, type Selectable } from "@apriltag/ui/ObjectSelector";
 import { useModals } from "@app/Modals";
-import { CameraObject, FoundTagObject, TagObject } from "@apriltag/data/objects";
+import { SolverResult } from "@apriltag/data/solver";
 
 
 
 export function ApriltagCanvas() {
+    const result = useSyncExternalStore(SolverResult.Subscribe, () => SolverResult.LatestResult);
+
     const { Cameras, Tags, FoundTags } = useObjects()
     const { Selected, Select, Deselect, IsSelected, Hover, Unhover, IsHovered } = useSelection();
     const { pushModal } = useModals();

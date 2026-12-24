@@ -7,6 +7,7 @@ import { RuleList } from './placement_rules/RuleList';
 import { RuleMakerToolbar } from './placement_rules/RuleMakerToolbar';
 import { ObjectsList } from './ui/ObjectList';
 import { ApriltagCanvas } from './ui/ApriltagCanvas';
+import { LocalizationResults } from './ui/LocalizerResults';
 
 // import { io } from 'socket.io-client'
 // export let socket = io('/apriltag')
@@ -21,14 +22,13 @@ export function AprilTagSite() {
 							<Col xs='auto' className='border-end border-2 tag-list d-flex flex-column' style={{'--tag-list-width': '200px'}}>
 								<RuleList/>
 
-									<ListGroupItem variant='light' hidden>
-											Pinned Tags
-										<Tooltip title="Pins a tag's detected position, useful for marking the floor with a temporary tag">
-										</Tooltip>
-									</ListGroupItem>
-								<ListGroup variant='flush'>
-									test
-								</ListGroup>
+								<ListGroupItem variant='light' hidden>
+										Pinned Tags
+									<Tooltip title="Pins a tag's detected position, useful for marking the floor with a temporary tag">
+									</Tooltip>
+								</ListGroupItem>
+
+								<LocalizationResults />
 							</Col>
 
 							<Col className='d-flex flex-column'>

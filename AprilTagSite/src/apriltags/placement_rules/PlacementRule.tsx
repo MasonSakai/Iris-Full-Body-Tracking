@@ -3,6 +3,7 @@ import type { DisplayCardProps, IDisplayCard } from "@apriltag/ui/CardContext";
 import type { Selectable, MyMouseEvent } from "@apriltag/ui/ObjectSelector";
 // import { CreateIdent } from "@apriltag/data/solver";
 import { CameraObject } from "@apriltag/data/objects";
+import { CreateIdent } from "@apriltag/data/solver";
 
 export function FacingCorrection(obj: Selectable) {
 	return (obj instanceof CameraObject) ? 1 : -1;
@@ -16,6 +17,7 @@ export type PlacementRuleStatic = {
 export abstract class PlacementRule implements IDisplayCard {
 
 	public readonly id = crypto.randomUUID();
+	public get CardId() { return this.id; }
 	public static Icon: string = null;
 	public static Tooltip: string = null;
 

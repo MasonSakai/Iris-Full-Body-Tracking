@@ -1,5 +1,5 @@
 import { useRules } from "@apriltag/data/RuleContext";
-import { ListGroup, ListGroupItem, Tooltip } from "react-bootstrap";
+import { ListGroup, ListGroupItem, OverlayTrigger, Tooltip } from "react-bootstrap";
 import type { PlacementRule } from "@apriltag/placement_rules/PlacementRule";
 import { useCard } from "@apriltag/ui/CardContext";
 import { useSyncExternalStore } from "react";
@@ -25,11 +25,16 @@ export function RuleList() {
     
     return (
         <ListGroup variant='flush' className='flex-fill border-bottom border-2'>
-            <ListGroupItem variant='light'>
+            <OverlayTrigger
+				trigger={["focus", "hover"]}
+				placement="right"
+				delay={{ show: 250, hide: 400 }}
+                overlay={<Tooltip>The constraints used to place objects, applied in order where applicable</Tooltip>}
+            >
+                <ListGroupItem variant='light'>
                     Placement Rules
-                <Tooltip title='The constraints used to place objects, applied in order where applicable'>
-                </Tooltip>
-            </ListGroupItem>
+                </ListGroupItem>
+            </OverlayTrigger>
 
             {
                 rules.map((rule, i) => <RuleButton key={i} rule={rule}/>)

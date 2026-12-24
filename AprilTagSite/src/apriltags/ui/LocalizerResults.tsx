@@ -1,0 +1,122 @@
+import { ConnectedComponent, OptimizationResult, SolverResult } from "@apriltag/data/solver";
+import { useMemo, useSyncExternalStore } from "react";
+import { Button, ButtonGroup, Dropdown, DropdownButton, ListGroup, ListGroupItem, OverlayTrigger, Tooltip } from "react-bootstrap";
+import { useCard, type DisplayCardProps } from "@apriltag/ui/CardContext";
+import { DisplayCard } from "@apriltag/ui/CardHandler";
+
+function ResultDisplay({ result } : { result: OptimizationResult }) {
+	return <>
+		<div>
+			{ result.success ? 'Solved' : 'Failed' } in {(result.time * 1000).toPrecision(3)}ms
+		</div>
+		<div>Using {result.iterations} iterations</div>
+	</>
+}
+
+export function ResultCard({ item: result } : DisplayCardProps<OptimizationResult>) {
+	return <DisplayCard title='World Optimization Result'><ResultDisplay result={result}/></DisplayCard>
+}
+
+export function ComponentCard({ item: comp } : DisplayCardProps<ConnectedComponent>) {
+
+	const constraint = useMemo(() => comp.result.world.constraint_analysis[comp.id], [comp]);
+	const relative = useMemo(() => comp.relative_solved ? comp.result.relative[comp.id] : null, [comp]);
+
+	return (
+		<DisplayCard
+			title={`Optimization Result - ${comp.Name}`}
+		>
+			<div>Total constraints: {constraint.total_rank}/6</div>
+			<div>Translation: {constraint.translation_rank}/3</div>
+			<div>Rotation: {constraint.rotation_rank}/3</div>
+			<hr/>
+			{
+				relative ? 
+				<ResultDisplay result={relative}/> :
+				<i>No relative optimization</i>
+			}
+		</DisplayCard>
+	)
+}
+
+function ComponentList({ results } : { results: Record<number, ConnectedComponent>}) {
+	const { openCard, cardSource } = useCard()
+
+	return (
+		<Dropdown
+			as={ListGroupItem}
+			drop='end'
+			autoClose='outside'
+			className='p-0'
+		>
+			<Dropdown.Toggle
+				variant="button"
+				className='w-100 text-reset d-flex justify-content-between align-items-center list-group-item border-0 btn-outline-secondary'
+			>Relative Optimization</Dropdown.Toggle>
+
+			<Dropdown.Menu>
+			{
+				Object.entries(results)
+					.map(([key, result]) => {
+						return (
+							<Dropdown.Item
+								key={key} active={cardSource === result}
+								onClick={() => openCard(result, result)}
+							>
+								{result.Name}
+							</Dropdown.Item>
+						)
+					})
+			}
+			</Dropdown.Menu>
+		</Dropdown>
+	)
+}
+
+export function LocalizationResults() {
+	const result = useSyncExternalStore(SolverResult.Subscribe, () => SolverResult.LatestResult);
+	const { openCard, cardSource } = useCard();
+
+	return (
+		<ListGroup variant="flush">
+			<OverlayTrigger
+				trigger={["focus", "hover"]}
+				placement="right"
+				delay={{ show: 250, hide: 400 }}
+				overlay={<Tooltip>Attempts to solve for tag and camera positions using detections and placement rules</Tooltip>}
+			>
+				<Button
+					variant='secondary'
+					className='list-group-item list-group-item-light'
+					onClick={() => SolverResult.RequestLocalization()}
+				>Localize</Button>
+			</OverlayTrigger>
+
+			{
+				result && <>
+					<ComponentList results={result?.traversal.components}/>
+					<Button
+						variant="outline-secondary"
+						className='list-group-item'
+						active={cardSource === result.world}
+						onClick={() => openCard(result.world, result.world)}
+					>World Optimization</Button>
+					<ListGroupItem className="p-0">
+						<ButtonGroup size="sm" className="w-100">
+							<Button
+								variant='outline-success'
+								style={{ borderRadius: 0 }}
+								onClick={() => result.Apply()}
+							>Apply</Button>
+							<Button
+								variant='outline-warning'
+								style={{ borderRadius: 0 }}
+								onClick={() => SolverResult.Clear()}
+							>Clear</Button>
+						</ButtonGroup>
+					</ListGroupItem>
+				</>
+			}
+		</ListGroup>
+	)
+}

@@ -128,7 +128,8 @@ export class PlacementRule_Offset extends PlacementRule {
 	public axis: OffsetAxis;
 	public distance: number = 0;
 
-	static Icon = 'bi-arrow-bar-up';
+	static readonly Icon = 'bi-arrow-bar-up';
+	static readonly Tooltip = "Offset: Set the position from the origin along an axis";
     
 	public override CardComponent = Display_PlacementRule_Offset;
 

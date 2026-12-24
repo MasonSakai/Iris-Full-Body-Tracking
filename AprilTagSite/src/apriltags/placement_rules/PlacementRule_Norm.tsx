@@ -186,7 +186,8 @@ export class PlacementRule_Norm extends PlacementRule {
 	public pitch: number = 0;
 	public yaw: number = 0;
 
-	public static Icon = 'bi-box-arrow-up-right';
+	static readonly Icon = 'bi-box-arrow-up-right';
+	static readonly Tooltip = "Facing: Sets the forward direction of an object";
 
 	public override CardComponent = Display_PlacementRule_Norm;
 

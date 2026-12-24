@@ -6,7 +6,7 @@ export interface DisplayCardProps<T = any> {
 }
 
 export interface IDisplayCard {
-	readonly id: any;
+	readonly CardId: any;
 	readonly CardComponent: React.ComponentType<DisplayCardProps<any>>;
 	readonly OnOpen?: (source: any) => void;
 	readonly OnClose?: () => void;
@@ -27,7 +27,7 @@ export function CardProvider({ children } : { children: ReactNode }) {
 	const [card, cardSource] = useMemo(() => cardPair ?? [null, null], [cardPair]);
 	
 	const openCard = (c: IDisplayCard, source: any = null) => {
-		if (c.id === card?.id) return;
+		if (c.CardId === card?.CardId) return;
 		card?.OnClose?.();
 		c.OnOpen?.(source);
 		setCardPair([c, source]);
@@ -53,7 +53,7 @@ export function CardRenderer() {
 
 	return (
 		<div className="position-absolute top-0 start-0 m-2 p-0" style={{ minWidth: '18rem' }}>
-			<ActiveCard key={card.id} item={card} source={cardSource} />
+			<ActiveCard key={card.CardId} item={card} source={cardSource} />
 		</div>
 	);
 }
