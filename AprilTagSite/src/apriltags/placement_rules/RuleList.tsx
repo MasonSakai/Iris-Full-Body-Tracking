@@ -18,7 +18,6 @@ function RuleButton({ rule }: { rule: PlacementRule }) {
 	return (
 		<ListGroupItem className="p-0">
 			<ButtonGroup className="w-100 d-flex">
-				{/* @ts-expect-error TS2590 polymorphic union complexity */}
 				<Button
 					variant="outline-secondary"
 					className={`rounded-0 border-0 border-end text-start ${obj ? 'text-body' : 'text-warning'}`}

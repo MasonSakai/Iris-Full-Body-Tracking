@@ -63,7 +63,6 @@ export function ObjectsList() {
 			<ListGroup variant='flush'>
 				<ListGroupItem className="p-0">
 					<ButtonGroup className="w-100">
-						{/* @ts-expect-error TS2590 polymorphic union complexity */}
 						<Button
 							variant="outline-secondary"
 							className="text-reset rounded-0 border-0 border-end"

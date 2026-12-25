@@ -1,12 +1,12 @@
 import { StrictMode } from 'react';
-import { registerPage } from '../common/contexts';
+import { registerPage } from '@app/contexts';
 import { Col, Container, ListGroupItem, Row, Tooltip } from 'react-bootstrap';
-import { CardProvider, CardRenderer } from './ui/CardContext';
-import { RuleList } from './placement_rules/RuleList';
-import { RuleMakerToolbar } from './placement_rules/RuleMakerToolbar';
-import { ObjectsList } from './ui/ObjectList';
-import { ApriltagCanvas } from './ui/ApriltagCanvas';
-import { LocalizationResults } from './ui/LocalizerResults';
+import { CardProvider, CardRenderer } from '@apriltag/ui/CardContext';
+import { RuleList } from '@apriltag/placement_rules/RuleList';
+import { RuleMakerToolbar } from '@apriltag/placement_rules/RuleMakerToolbar';
+import { ObjectsList } from '@apriltag/ui/ObjectList';
+import { ApriltagCanvas } from '@apriltag/ui/ApriltagCanvas';
+import { LocalizationResults } from '@apriltag/ui/LocalizerResults';
 
 // import { io } from 'socket.io-client'
 // export let socket = io('/apriltag')

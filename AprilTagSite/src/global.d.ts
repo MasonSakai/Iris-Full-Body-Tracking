@@ -8,15 +8,4 @@ declare global {
 	}
 }
 
-declare module 'react' {
-	interface CSSProperties {
-		// Allow any custom CSS variable starting with "--"
-		[key: `--${string}`]: string | number;
-	}
-}
-
-declare module '@react-three/fiber' {
-	interface CanvasProps {
-		tabIndex?: number;
-	}
-}
+// npx patch-package @react-three/fiber

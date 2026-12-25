@@ -1,0 +1,52 @@
+diff --git a/node_modules/@react-three/fiber/dist/declarations/src/native/Canvas.d.ts b/node_modules/@react-three/fiber/dist/declarations/src/native/Canvas.d.ts
+index 8dd7d19..94093e9 100644
+--- a/node_modules/@react-three/fiber/dist/declarations/src/native/Canvas.d.ts
++++ b/node_modules/@react-three/fiber/dist/declarations/src/native/Canvas.d.ts
+@@ -5,6 +5,7 @@ export interface CanvasProps extends Omit<RenderProps<HTMLCanvasElement>, 'size'
+     children?: React.ReactNode;
+     style?: ViewStyle;
+     ref?: React.Ref<View>;
++    tabIndex?: number;
+ }
+ /**
+  * A native canvas which accepts threejs elements as children.
+diff --git a/node_modules/@react-three/fiber/dist/declarations/src/three-types.d.ts b/node_modules/@react-three/fiber/dist/declarations/src/three-types.d.ts
+index b81698a..562dcfe 100644
+--- a/node_modules/@react-three/fiber/dist/declarations/src/three-types.d.ts
++++ b/node_modules/@react-three/fiber/dist/declarations/src/three-types.d.ts
+@@ -49,20 +49,29 @@ export interface ThreeElements extends Omit<ThreeElementsImpl, 'audio' | 'source
+ }
+ declare module 'react' {
+     namespace JSX {
+-        interface IntrinsicElements extends ThreeElements {
+-        }
++        interface IntrinsicElements extends Pick<
++            ThreeElements,
++            'mesh' | 'group' | 'axesHelper' |
++            'boxGeometry' | 'planeGeometry' | 'meshBasicMaterial'
++        > {}
+     }
+ }
+ declare module 'react/jsx-runtime' {
+     namespace JSX {
+-        interface IntrinsicElements extends ThreeElements {
+-        }
++        interface IntrinsicElements extends Pick<
++            ThreeElements,
++            'mesh' | 'group' | 'axesHelper' |
++            'boxGeometry' | 'planeGeometry' | 'meshBasicMaterial'
++        > {}
+     }
+ }
+ declare module 'react/jsx-dev-runtime' {
+     namespace JSX {
+-        interface IntrinsicElements extends ThreeElements {
+-        }
++        interface IntrinsicElements extends Pick<
++            ThreeElements,
++            'mesh' | 'group' | 'axesHelper' |
++            'boxGeometry' | 'planeGeometry' | 'meshBasicMaterial'
++        > {}
+     }
+ }
+ export {};
