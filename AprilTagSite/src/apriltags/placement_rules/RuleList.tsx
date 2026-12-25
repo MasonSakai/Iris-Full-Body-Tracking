@@ -1,5 +1,5 @@
 import { PlacementRuleList } from "@apriltag/placement_rules/PlacementRuleList";
-import { ListGroup, ListGroupItem, OverlayTrigger, Tooltip } from "react-bootstrap";
+import { Button, ButtonGroup, ListGroup, ListGroupItem, OverlayTrigger, Tooltip } from "react-bootstrap";
 import type { PlacementRule } from "@apriltag/placement_rules/PlacementRule";
 import { useCard } from "@apriltag/ui/CardContext";
 import { useMemo, useSyncExternalStore } from "react";
@@ -8,20 +8,34 @@ import { ParseIdent } from "@apriltag/data/solver";
 
 
 function RuleButton({ rule }: { rule: PlacementRule }) {
-	const { openCard } = useCard();
-	const name = useSyncExternalStore(rule.subscribe, () => rule.name);
+	const { openCard, card } = useCard();
+	const name = useSyncExternalStore(rule.subscribeName, () => rule.Name);
+	const target = useSyncExternalStore(rule.subscribeChange, () => rule.target);
 	const { Cameras, Tags, FoundTags } = useObjects();
 
-	const obj = useMemo(() => ParseIdent(rule.target), [rule.target, Cameras, Tags, FoundTags]);
+	const obj = useMemo(() => ParseIdent(target, Cameras, Tags, FoundTags), [target, Cameras, Tags, FoundTags]);
 
 	return (
-		<button
-			className="btn btn-outline-secondary list-group-item text-start"
-			onClick={() => openCard(rule, 'list')}
-		>
-			<span className={`bi ${rule.Icon} me-2`} />
-			{name}
-		</button>
+		<ListGroupItem className="p-0">
+			<ButtonGroup className="w-100 d-flex">
+				{/* @ts-expect-error TS2590 polymorphic union complexity */}
+				<Button
+					variant="outline-secondary"
+					className={`rounded-0 border-0 border-end text-start ${obj ? 'text-body' : 'text-warning'}`}
+					onClick={() => openCard(rule, 'list')}
+					active={card?.CardId === rule.CardId}
+				>
+					{ !obj && <span className='bi bi-exclamation-triangle-fill me-2'/> }
+					<span className={`bi ${rule.Icon} me-2`} />
+					{name}
+				</Button>
+				<Button
+					variant='outline-danger'
+					className="bi bi-x-lg p-1 flex-grow-0 rounded-0 border-0 border-start"
+					onClick={() => PlacementRuleList.Remove(rule.id)}
+				/>
+			</ButtonGroup>
+		</ListGroupItem>
 	);
 }
 
@@ -44,6 +58,7 @@ export function RuleList() {
 			{
 				rules.map((rule, i) => <RuleButton key={i} rule={rule}/>)
 			}
+			<ListGroupItem className="p-0"/>
 		</ListGroup>
 	);
 }

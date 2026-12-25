@@ -19,7 +19,7 @@ export abstract class ADisplayObject {
 	}
 
 	public abstract Component3D: ({} : DisplayObject3dProps<any>) => ReactNode;
-	public abstract OpenModal<T = unknown>(refresh?: boolean): Promise<ModalResult<T> | (() => void)>;
+	public abstract OpenModal<T = unknown>(refresh?: boolean): Promise<ModalResult<T> | [ModalResult<T>, () => void]>;
 
 	abstract get_name(): string;
 
@@ -63,7 +63,7 @@ export class CameraObject extends ADisplayObject {
 	
 	public async OpenModal<T = unknown>(refresh: boolean = true) {
 		var resp = await Modals.pushModal<T>({ type: "html", href: `/cameras/${this.id}` });
-		return refresh ? ObjectDatabase.FetchCameras() : resp;
+		return refresh ? [resp, ObjectDatabase.FetchCameras()] as [ModalResult<T>, () => void] : resp;
 	}
 
 	get_name() { return this.name; }
@@ -126,7 +126,7 @@ export class TagObject extends ATagObject {
 	
 	public async OpenModal<T = unknown>(refresh: boolean = true) {
 		var resp = await Modals.pushModal<T>({ type: "html", href: `tags/${this.id}` });
-		return refresh ? ObjectDatabase.FetchTags() : resp;
+		return refresh ? [resp, ObjectDatabase.FetchTags()] as [ModalResult<T>, () => void] : resp;
 	}
 }
 
@@ -157,7 +157,7 @@ export class FoundTagObject extends ATagObject {
 	
 	public async OpenModal<T = unknown>(refresh: boolean = true) {
 		var resp = await Modals.pushModal<T>({ type: "html", href: `tags/found/${this.ident}` });
-		return refresh ? ObjectDatabase.FetchTagsAndFound() : resp;
+		return refresh ? [resp, ObjectDatabase.FetchTagsAndFound()] as [ModalResult<T>, () => void] : resp;
 	}
 
 	get_name() { return this.ident; }

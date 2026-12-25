@@ -1,44 +1,45 @@
 import type { DisplayCardProps } from "@apriltag/ui/CardHandler";
 import { FacingCorrection, PlacementRule } from "@apriltag/placement_rules/PlacementRule";
 import { DisplayCard } from "@apriltag/ui/DisplayCard";
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { ObjectSelector, type Selectable } from "@apriltag/ui/ObjectSelector";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { ObjectSelector } from "@apriltag/ui/ObjectSelector";
 import { FloatingLabel, Form, InputGroup } from "react-bootstrap";
 import { PlacementRuleList } from "@apriltag/placement_rules/PlacementRuleList";
+import { CreateIdent, ParseIdent } from "@apriltag/data/solver";
+import { useObjects } from "@apriltag/ui/ObjectList";
 
 
 type OffsetAxis = 'x' | 'y' | 'z' | 'normal';
 function Display_PlacementRule_Offset({item, source}: DisplayCardProps<PlacementRule_Offset>) {
+	const { Cameras, Tags, FoundTags } = useObjects();
 
-	const [selected, setSelected] = useState<Selectable>(item.target ?? ObjectSelector.Selected);
+	const [target, setTarget] = useState(item.target ?? CreateIdent(ObjectSelector.Selected));
 	const [axis, setAxis] = useState(item.axis);
 	const [distance, setDistance] = useState(item.distance);
 	
-	const name = useSyncExternalStore(item.subscribe, () => item.name);
+	const selected = useMemo(() => ParseIdent(target, Cameras, Tags, FoundTags), [target, Cameras, Tags, FoundTags]);
+	
+	const name = useSyncExternalStore(item.subscribeName, () => item.RawName);
 	const selectedRef = useRef<HTMLInputElement>(null);
 	
 	const onRename = (name: string) => {
-		item.name = name;
+		item.Name = name;
 	}
 
 	const onConfirm = () => {
 		if (!selected) return false;
 
-			item.target = selected;
-			item.axis = axis;
-			item.distance = distance;
+		item.target = CreateIdent(selected);
+		item.axis = axis;
+		item.distance = distance;
+		item.NotifyChange();
 
 		if (source === 'new') PlacementRuleList.Add(item);
 		return true;
 	};
 
-	useLayoutEffect(() => {
-		if (item.name) return;
-		item.name = selected ? `Offset (${selected.get_name()})` : 'Offset';
-	}, [item, selected]);
-
 	useEffect(() => {
-		selectedRef.current?.focus();
+		if (!selected) selectedRef.current?.focus();
 	}, []);
 
 	const onSelectedFocus = () => {
@@ -47,8 +48,7 @@ function Display_PlacementRule_Offset({item, source}: DisplayCardProps<Placement
 				selectedRef.current?.blur();
 				return true;
 			}
-			setSelected(obj);
-			item.name = `Offset (${obj.get_name()})`;
+			setTarget(CreateIdent(obj));
 			return true;
 		}
 	}
@@ -64,16 +64,17 @@ function Display_PlacementRule_Offset({item, source}: DisplayCardProps<Placement
 
 	return (
 		<DisplayCard
-			title={name} icon={item.Icon}
+			title={name ?? item.DefaultName(target)} icon={item.Icon}
 			onRename={onRename} onConfirm={onConfirm}
 		>
 			<FloatingLabel
 				label="Select Target"
 			>
 				<Form.Control
-					type='text' readOnly placeholder=""
-					value={selected?.get_name() ?? ''} ref={selectedRef}
+					type='text' readOnly ref={selectedRef}
+					value={selected?.get_name() ?? ''}
 					onFocus={onSelectedFocus} onBlur={onSelectedBlur}
+					isInvalid={target && !selected}
 				/>
 			</FloatingLabel>
 
@@ -132,6 +133,10 @@ export class PlacementRule_Offset extends PlacementRule {
     
 	public override CardComponent = Display_PlacementRule_Offset;
 
+	public DefaultName(target = this.target): string {
+		return target ? `Offset (${ParseIdent(target)?.get_name() ?? 'Missing'})` : 'Offset'
+	}
+
 	public jsonify() {
 		let cor: number;
 		switch (this.axis) {
@@ -139,7 +144,7 @@ export class PlacementRule_Offset extends PlacementRule {
 				cor = -1;
 				break;
 			case 'normal':
-				cor = FacingCorrection(this.target);
+				cor = FacingCorrection(ParseIdent(this.target));
 				break;
 			default:
 				cor = 1;

@@ -115,7 +115,6 @@ export function LocalizationResults() {
 			{
 				result && <>
 					<ComponentList results={result.traversal.components}/>
-					{/* @ts-expect-error TS2590 polymorphic union complexity */}
 					<Button
 						variant="outline-secondary"
 						className='list-group-item'

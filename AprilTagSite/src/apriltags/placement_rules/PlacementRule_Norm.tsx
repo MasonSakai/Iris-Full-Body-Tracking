@@ -1,58 +1,59 @@
 import { Vector3 } from "three";
 import { DEG_TO_RAD, yawPitchToOpenCVVector } from "@apriltag/util";
 import { DisplayCard } from "@apriltag/ui/DisplayCard";
-import React, { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { FloatingLabel, Form, InputGroup } from "react-bootstrap";
 import type { DisplayCardProps } from "@apriltag/ui/CardHandler";
 import { FacingCorrection, PlacementRule } from "@apriltag/placement_rules/PlacementRule";
 import InputGroupText from "react-bootstrap/esm/InputGroupText";
-import type { Selectable } from "@apriltag/ui/ObjectSelector";
 import { ObjectSelector } from "@apriltag/ui/ObjectSelector";
 import { PlacementRuleList } from "@apriltag/placement_rules/PlacementRuleList";
+import { CreateIdent, ParseIdent } from "@apriltag/data/solver";
+import { useObjects } from "@apriltag/ui/ObjectList";
 
 
 type NormMode = 'axis' | 'angle';
 type NormMode_Axis = '+x' | '-x' | '+y' | '-y' | '+z' | '-z';
 function Display_PlacementRule_Norm({item, source}: DisplayCardProps<PlacementRule_Norm>) {
-	const [selected, setSelected] = useState<Selectable>(item.target ?? ObjectSelector.Selected);
+	const { Cameras, Tags, FoundTags } = useObjects();
+
+	const [target, setTarget] = useState(item.target ?? CreateIdent(ObjectSelector.Selected));
 	const [selMode, setSelMode] = useState(item.mode);
 	const [selModeAxis, setSelModeAxis] = useState(item.axis_mode);
 	const [pitch, setPitch] = useState(item.pitch);
 	const [yaw, setYaw] = useState(item.yaw);
 	
-	const name = useSyncExternalStore(item.subscribe, () => item.name);
+	const selected = useMemo(() => ParseIdent(target, Cameras, Tags, FoundTags), [target, Cameras, Tags, FoundTags]);
+	
+	const name = useSyncExternalStore(item.subscribeName, () => item.RawName);
 	const selectedRef = useRef<HTMLInputElement>(null);
 	
 	const onRename = (name: string) => {
-		item.name = name;
+		item.Name = name;
 	}
 
 	const onConfirm = () => {
 		if (!selected) return false;
 
-			item.target = selected;
-			item.mode = selMode;
-			switch (item.mode) {
-				case 'axis':
-					item.axis_mode = selModeAxis;
-					break;
-				case 'angle':
-					item.yaw = yaw;
-					item.pitch = pitch;
-					break;
-			}
+		item.target = target;
+		item.mode = selMode;
+		switch (item.mode) {
+			case 'axis':
+				item.axis_mode = selModeAxis;
+				break;
+			case 'angle':
+				item.yaw = yaw;
+				item.pitch = pitch;
+				break;
+		}
+		item.NotifyChange();
 
 		if (source === 'new') PlacementRuleList.Add(item);
 		return true;
 	};
 
-	useLayoutEffect(() => {
-		if (item.name) return;
-		item.name = selected ? `Facing (${selected.get_name()})` : 'Facing';
-	}, [item, selected]);
-
 	useEffect(() => {
-		selectedRef.current?.focus();
+		if (!selected) selectedRef.current?.focus();
 	}, []);
 
 	const onSelectedFocus = () => {
@@ -61,8 +62,7 @@ function Display_PlacementRule_Norm({item, source}: DisplayCardProps<PlacementRu
 				selectedRef.current?.blur();
 				return true;
 			}
-			setSelected(obj);
-			item.name = `Facing (${obj.get_name()})`;
+			setTarget(CreateIdent(obj));
 			return true;
 		}
 	}
@@ -78,16 +78,17 @@ function Display_PlacementRule_Norm({item, source}: DisplayCardProps<PlacementRu
 
 	return (
 		<DisplayCard
-			title={name} icon={item.Icon}
+			title={name ?? item.DefaultName(target)} icon={item.Icon}
 			onRename={onRename} onConfirm={onConfirm}
 		>
 			<FloatingLabel
 				label="Select Target"
 			>
 				<Form.Control
-					type='text' readOnly placeholder=""
-					value={selected?.get_name() ?? ''} ref={selectedRef}
+					type='text' readOnly ref={selectedRef}
+					value={selected?.get_name() ?? ''}
 					onFocus={onSelectedFocus} onBlur={onSelectedBlur}
+					isInvalid={target && !selected}
 				/>
 			</FloatingLabel>
 
@@ -186,6 +187,10 @@ export class PlacementRule_Norm extends PlacementRule {
 
 	public override CardComponent = Display_PlacementRule_Norm;
 
+	public DefaultName(target = this.target): string {
+		return target ? `Facing (${ParseIdent(target)?.get_name() ?? 'Missing'})` : 'Facing'
+	}
+
 	private get_direction() {
 		switch (this.mode) {
 			case 'axis':
@@ -211,7 +216,7 @@ export class PlacementRule_Norm extends PlacementRule {
 	public jsonify() {
 		return {
 			rule_type: 'facing',
-			direction: this.get_direction().multiplyScalar(FacingCorrection(this.target)).toArray(),
+			direction: this.get_direction().multiplyScalar(FacingCorrection(ParseIdent(this.target))).toArray(),
 			...super.jsonify()
 		}
 	}

@@ -27,18 +27,21 @@ export function CreateIdent(obj: Selectable): SolverIdent {
 			obj satisfies never;
 	}
 }
-export function ParseIdent(ident: SolverIdent): Selectable {
+export function ParseIdent(
+	ident: SolverIdent,
+	cameras = ObjectDatabase.CamerasSnapshot,
+	tags = ObjectDatabase.TagsSnapshot,
+	foundTags = ObjectDatabase.FoundTagsSnapshot
+): Selectable {
+	if (!ident) return null;
 	switch (ident[1]) {
-		case 'camera':
-			return ObjectDatabase.Cameras.get(ident[0]);
-		case 'tag':
-			return ObjectDatabase.Tags.get(ident[0]);
-		case 'found':
-			return ObjectDatabase.FoundTags.get(ident[0]);
-		default:
-			ident[1] satisfies never;
+		case 'camera':	return cameras.get(ident[0]) ?? null;
+		case 'tag':		return tags.get(ident[0]) ?? null;
+		case 'found':	return foundTags.get(ident[0]) ?? null;
+		default:		ident[1] satisfies never;
 	}
 }
+export function EquateIdent(a: SolverIdent, b: SolverIdent) { return a[0] === b[0] && a[1] === b[1] }
 
 function jsonify_SolverObject(obj: Selectable) {
 
@@ -312,6 +315,15 @@ export class SolverResult {
 			title: 'Localization Solver',
 			hide: false
 		});
+		
+		let brokenRules = PlacementRuleList.Rules.filter(r => !ParseIdent(r.target));
+		if (brokenRules.length > 0) {
+			Toasts.replaceToast(toast, {
+				msg: `Cannot complete localization, ${brokenRules.length} broken rules`,
+				hide: true,
+			});
+			return false;
+		}
 
 		let detections: Detection[] = [];
 		let objects: SolverObject[] = [];
@@ -328,7 +340,7 @@ export class SolverResult {
 			detections.push(...Array.from(tag.detections.entries(), ([cam, det]) => jsonify_Detection([tag.ident, 'found'], cam, det)))
 		});
 
-		let rules = PlacementRuleList.Rules.map(rule => rule.jsonify())
+		let rules = PlacementRuleList.Rules.map(rule => rule.jsonify());
 
 		let resp = new SolverResult(await (await fetch('localizer', {
 			method: 'POST',
