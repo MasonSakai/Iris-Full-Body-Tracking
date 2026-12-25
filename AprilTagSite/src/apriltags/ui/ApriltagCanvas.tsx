@@ -1,10 +1,11 @@
 import { OrbitControls, PerspectiveCamera } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 import { useRef, useSyncExternalStore } from "react";
-import { ObjectDatabase, useObjects } from "@apriltag/ui/ObjectList";
+import { useObjects } from "@apriltag/ui/ObjectList";
 import { useSelection, type Selectable } from "@apriltag/ui/ObjectSelector";
 import { useModals } from "@app/Modals";
 import { SolverResult } from "@apriltag/data/solver";
+import { ObjectDatabase } from "@apriltag/data/ObjectDatabase";
 
 
 

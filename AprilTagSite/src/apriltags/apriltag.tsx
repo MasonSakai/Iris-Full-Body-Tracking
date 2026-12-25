@@ -1,7 +1,6 @@
 import { StrictMode } from 'react';
 import { registerPage } from '../common/contexts';
-import { Col, Container, ListGroup, ListGroupItem, Row, Tooltip } from 'react-bootstrap';
-import { RulesProvider } from './data/RuleContext';
+import { Col, Container, ListGroupItem, Row, Tooltip } from 'react-bootstrap';
 import { CardProvider, CardRenderer } from './ui/CardContext';
 import { RuleList } from './placement_rules/RuleList';
 import { RuleMakerToolbar } from './placement_rules/RuleMakerToolbar';
@@ -15,35 +14,33 @@ import { LocalizationResults } from './ui/LocalizerResults';
 export function AprilTagSite() {
 	return (
 		<StrictMode>
-			<RulesProvider>
-				<CardProvider>
-					<Container fluid id="body-container">
-						<Row className='border-top border-0'>
-							<Col xs='auto' className='border-end border-2 tag-list d-flex flex-column' style={{'--tag-list-width': '200px'}}>
-								<RuleList/>
+			<CardProvider>
+				<Container fluid id="body-container">
+					<Row className='border-top border-0'>
+						<Col xs='auto' className='border-end border-2 tag-list d-flex flex-column' style={{'--tag-list-width': '200px'}}>
+							<RuleList/>
 
-								<ListGroupItem variant='light' hidden>
-										Pinned Tags
-									<Tooltip title="Pins a tag's detected position, useful for marking the floor with a temporary tag">
-									</Tooltip>
-								</ListGroupItem>
+							<ListGroupItem variant='light' hidden>
+									Pinned Tags
+								<Tooltip title="Pins a tag's detected position, useful for marking the floor with a temporary tag">
+								</Tooltip>
+							</ListGroupItem>
 
-								<LocalizationResults />
-							</Col>
+							<LocalizationResults />
+						</Col>
 
-							<Col className='d-flex flex-column'>
-								<RuleMakerToolbar />
-								<div className="bg-secondary-subtle flex-fill position-relative overflow-hidden">
-									<ApriltagCanvas />
-									<CardRenderer />
-								</div>
-							</Col>
-							
-							<ObjectsList />
-						</Row>
-					</Container>
-				</CardProvider>
-			</RulesProvider>
+						<Col className='d-flex flex-column'>
+							<RuleMakerToolbar />
+							<div className="bg-secondary-subtle flex-fill position-relative overflow-hidden">
+								<ApriltagCanvas />
+								<CardRenderer />
+							</div>
+						</Col>
+						
+						<ObjectsList />
+					</Row>
+				</Container>
+			</CardProvider>
 		</StrictMode>
 	);
 }

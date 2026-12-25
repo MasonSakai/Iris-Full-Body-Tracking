@@ -1,15 +1,14 @@
-import type { DisplayCardProps } from "@apriltag/ui/CardContext";
+import type { DisplayCardProps } from "@apriltag/ui/CardHandler";
 import { FacingCorrection, PlacementRule } from "@apriltag/placement_rules/PlacementRule";
-import { DisplayCard } from "@apriltag/ui/CardHandler";
+import { DisplayCard } from "@apriltag/ui/DisplayCard";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ObjectSelector, type Selectable } from "@apriltag/ui/ObjectSelector";
-import { useRules } from "@apriltag/data/RuleContext";
 import { FloatingLabel, Form, InputGroup } from "react-bootstrap";
+import { PlacementRuleList } from "@apriltag/placement_rules/PlacementRuleList";
 
 
 type OffsetAxis = 'x' | 'y' | 'z' | 'normal';
 function Display_PlacementRule_Offset({item, source}: DisplayCardProps<PlacementRule_Offset>) {
-const { addRule } = useRules();
 
 	const [selected, setSelected] = useState<Selectable>(item.target ?? ObjectSelector.Selected);
 	const [axis, setAxis] = useState(item.axis);
@@ -29,7 +28,7 @@ const { addRule } = useRules();
 			item.axis = axis;
 			item.distance = distance;
 
-		if (source === 'new') addRule(item);
+		if (source === 'new') PlacementRuleList.Add(item);
 		return true;
 	};
 
@@ -125,7 +124,7 @@ const { addRule } = useRules();
 
 export class PlacementRule_Offset extends PlacementRule {
 
-	public axis: OffsetAxis;
+	public axis: OffsetAxis = 'y';
 	public distance: number = 0;
 
 	static readonly Icon = 'bi-arrow-bar-up';

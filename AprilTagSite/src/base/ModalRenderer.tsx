@@ -43,7 +43,7 @@ export const ModalRenderer: React.FC = () => {
 							{ item.content.type === 'react' && item.content.component }
 							{ item.content.type === 'html' && (
 								<Suspense>
-									<RenderHTMLModal href={item.content.href} callback={item.callback}/>
+									<RenderHTMLModal id={item.key} href={item.content.href} callback={item.callback}/>
 								</Suspense>
 							)}
 						</Modal>
@@ -56,7 +56,7 @@ export const ModalRenderer: React.FC = () => {
 
 type LoadFn = (url: string, options?: RequestInit) => void;
 
-function RenderHTMLModal({ href, callback } : { href: string, callback: (resp: ModalResult<unknown>) => void }) {
+function RenderHTMLModal({ id, href, callback } : { id: string, href: string, callback: (resp: ModalResult<unknown>) => void }) {
 	const { popModalItem } = useModalItem();
 
 	const fetchModalStep = async (
@@ -67,6 +67,7 @@ function RenderHTMLModal({ href, callback } : { href: string, callback: (resp: M
 			...options,
 			headers: {
 				'X-Requested-With': 'XMLHttpRequest',
+				'Modal-ID': id,
 				...options.headers,
 			},
 		});

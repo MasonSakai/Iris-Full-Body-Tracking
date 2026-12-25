@@ -4,7 +4,7 @@ import { CreateMatrix, CorrectMatrix } from '@apriltag/util'
 import { ObjectSelector, type Selectable } from '@apriltag/ui/ObjectSelector'
 import type { ReactNode } from 'react'
 import { CameraObject3d, TagObject3d, type DisplayObject3dProps } from '@apriltag/ui/DisplayObjects'
-import { ObjectDatabase } from '@apriltag/ui/ObjectList'
+import { ObjectDatabase } from '@apriltag/data/ObjectDatabase'
 import { Modals, type ModalResult } from '@app/Modals'
 
 export abstract class ADisplayObject {

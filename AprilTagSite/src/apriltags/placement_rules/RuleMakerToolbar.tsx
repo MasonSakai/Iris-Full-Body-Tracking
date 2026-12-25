@@ -1,9 +1,8 @@
-import { useRules } from "@apriltag/data/RuleContext";
 import { ButtonGroup, ButtonToolbar, ListGroup, ListGroupItem, OverlayTrigger, Tooltip } from "react-bootstrap";
 import { type PlacementRuleStatic } from "@apriltag/placement_rules/PlacementRule";
 import { PlacementRule_Norm } from "@apriltag/placement_rules/PlacementRule_Norm";
 import { useCard } from "@apriltag/ui/CardContext";
-import { PlacementRule_Offset } from "./PlacementRule_Offset";
+import { PlacementRule_Offset } from "@apriltag/placement_rules/PlacementRule_Offset";
 
 function RuleMaker({ ruleClass }: {ruleClass: PlacementRuleStatic}) {
 	const { openCard } = useCard();

@@ -3,12 +3,13 @@ import { type CameraId } from '@apriltag/data/network_objects';
 import { CameraObject, type TagDetection, TagObject, FoundTagObject } from '@apriltag/data/objects';
 import { jsonifyMatrix } from '@apriltag/util';
 import { type Selectable } from '@apriltag/ui/ObjectSelector';
-import { ObjectDatabase } from '@apriltag/ui/ObjectList';
+import { ObjectDatabase } from '@apriltag/data/ObjectDatabase';
 import { Toasts } from "@app/Toasts";
 import type { Matrix4 } from "three";
 import { CreateMatrix } from "@apriltag/util";
 import { ComponentCard, ResultCard } from '@apriltag/ui/LocalizerResults';
-import type { IDisplayCard } from '@apriltag/ui/CardContext';
+import { CardHandler, type IDisplayCard } from '@apriltag/ui/CardHandler';
+import { PlacementRuleList } from '@apriltag/placement_rules/PlacementRuleList';
 
 export type SolverIdent = [string, 'camera' | 'tag' | 'found']; // | 'pinned'];
 
@@ -201,6 +202,7 @@ export class ConnectedComponent implements IDisplayCard {
 		this.has_rules = data.has_rules;
 		this.relative_solved = data.relative_solved;
 	}
+	dispose() { CardHandler.CloseCard(this.CardId); }
 
 	public readonly CardComponent = ComponentCard;
 	public readonly CardId = crypto.randomUUID();
@@ -238,6 +240,7 @@ export class OptimizationResult implements IDisplayCard {
 		this.final_residual_norm = data.final_residual_norm;
 		this.constraint_analysis = data.constraint_analysis;
 	}
+	dispose() { CardHandler.CloseCard(this.CardId); }
 }
 
 
@@ -285,6 +288,11 @@ export class SolverResult {
 
 	}
 
+	dispose() {
+		this.world.dispose();
+		Object.values(this.traversal.components).forEach(comp => comp.dispose());
+	}
+
 
 	public static LatestResult: SolverResult = null;
 	static #listeners = new Set<() => void>();
@@ -294,6 +302,7 @@ export class SolverResult {
 		return () => SolverResult.#listeners.delete(listener);
 	}
 	static Clear() {
+		SolverResult.LatestResult?.dispose();
 		SolverResult.LatestResult = null;
 		SolverResult.NotifyChange();
 	}
@@ -319,8 +328,7 @@ export class SolverResult {
 			detections.push(...Array.from(tag.detections.entries(), ([cam, det]) => jsonify_Detection([tag.ident, 'found'], cam, det)))
 		});
 
-		let rules = [];// = Rule.jsonify();
-		console.warn('TODO: Add rules to solver');
+		let rules = PlacementRuleList.Rules.map(rule => rule.jsonify())
 
 		let resp = new SolverResult(await (await fetch('localizer', {
 			method: 'POST',
@@ -334,6 +342,7 @@ export class SolverResult {
 		});
 
 		if (setLatest) {
+			this.LatestResult?.dispose();
 			this.LatestResult = resp;
 			this.NotifyChange();
 		}

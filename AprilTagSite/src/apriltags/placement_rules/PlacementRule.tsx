@@ -1,5 +1,5 @@
 import React from "react";
-import type { DisplayCardProps, IDisplayCard } from "@apriltag/ui/CardContext";
+import type { DisplayCardProps, IDisplayCard } from "@apriltag/ui/CardHandler";
 import type { Selectable, MyMouseEvent } from "@apriltag/ui/ObjectSelector";
 // import { CreateIdent } from "@apriltag/data/solver";
 import { CameraObject } from "@apriltag/data/objects";

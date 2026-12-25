@@ -1,8 +1,9 @@
 import { ConnectedComponent, OptimizationResult, SolverResult } from "@apriltag/data/solver";
 import { useMemo, useSyncExternalStore } from "react";
 import { Button, ButtonGroup, Dropdown, DropdownButton, ListGroup, ListGroupItem, OverlayTrigger, Tooltip } from "react-bootstrap";
-import { useCard, type DisplayCardProps } from "@apriltag/ui/CardContext";
-import { DisplayCard } from "@apriltag/ui/CardHandler";
+import { useCard } from "@apriltag/ui/CardContext";
+import { DisplayCard } from "@apriltag/ui/DisplayCard";
+import type { DisplayCardProps } from "@apriltag/ui/CardHandler";
 
 function ResultDisplay({ result } : { result: OptimizationResult }) {
 	return <>
@@ -39,8 +40,8 @@ export function ComponentCard({ item: comp } : DisplayCardProps<ConnectedCompone
 	)
 }
 
-function ComponentList({ results } : { results: Record<number, ConnectedComponent>}) {
-	const { openCard, cardSource } = useCard()
+function ComponentList({ results: comps } : { results: Record<number, ConnectedComponent>}) {
+	const { openCard, card } = useCard()
 
 	return (
 		<Dropdown
@@ -56,14 +57,29 @@ function ComponentList({ results } : { results: Record<number, ConnectedComponen
 
 			<Dropdown.Menu>
 			{
-				Object.entries(results)
-					.map(([key, result]) => {
+				Object.entries(comps)
+					.map(([key, comp]) => {
 						return (
 							<Dropdown.Item
-								key={key} active={cardSource === result}
-								onClick={() => openCard(result, result)}
-							>
-								{result.Name}
+								as="div" // Use a div instead of a button to safely nest an interactive toggle button
+								role="button"
+								key={key}
+								active={card?.CardId === comp.CardId}
+								className="d-flex align-items-center ps-1 pe-2 gap-2"
+								onClick={() => openCard(comp, comp)}
+								>
+								<Button
+									variant="outline-secondary"
+									size="sm"
+									className={`p-1 flex-shrink-0 border-0 text-reset bi ${false ? 'bi-eye-fill' : 'bi-eye-slash-fill'}`}
+									onClick={(e) => {
+										e.stopPropagation();
+										// toggleVisibility(comp.CardId);
+									}}
+								/>
+								<div className="flex-grow-1 text-truncate">
+									{comp.Name}
+								</div>
 							</Dropdown.Item>
 						)
 					})
@@ -75,7 +91,11 @@ function ComponentList({ results } : { results: Record<number, ConnectedComponen
 
 export function LocalizationResults() {
 	const result = useSyncExternalStore(SolverResult.Subscribe, () => SolverResult.LatestResult);
-	const { openCard, cardSource } = useCard();
+	const { openCard, card } = useCard();
+
+	const RequestLocalization = () => {
+		SolverResult.RequestLocalization();
+	}
 
 	return (
 		<ListGroup variant="flush">
@@ -88,17 +108,18 @@ export function LocalizationResults() {
 				<Button
 					variant='secondary'
 					className='list-group-item list-group-item-light'
-					onClick={() => SolverResult.RequestLocalization()}
+					onClick={RequestLocalization}
 				>Localize</Button>
 			</OverlayTrigger>
 
 			{
 				result && <>
-					<ComponentList results={result?.traversal.components}/>
+					<ComponentList results={result.traversal.components}/>
+					{/* @ts-expect-error TS2590 polymorphic union complexity */}
 					<Button
 						variant="outline-secondary"
 						className='list-group-item'
-						active={cardSource === result.world}
+						active={card?.CardId === result.world.CardId}
 						onClick={() => openCard(result.world, result.world)}
 					>World Optimization</Button>
 					<ListGroupItem className="p-0">

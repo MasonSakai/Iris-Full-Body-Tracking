@@ -82,3 +82,5 @@ export class Modals {
         this.NotifyChange();
 	}
 }
+
+window.Modals = Modals;

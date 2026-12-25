@@ -44,7 +44,7 @@ export function DisplayCard({title, icon, onRename, onConfirm, onDismiss, childr
 				<Button
 					variant="outline-danger"
 					className="bi bi-x-lg"
-					onClick={closeCard}
+					onClick={() => { onDismiss?.(); closeCard(); }}
 				/>
 			</Card.Header>
 			<Card.Body>{ children }</Card.Body>

@@ -1,24 +1,19 @@
-// import { ObjectSelector, type Selectable } from "@apriltag/ui/object_selector";
 import { Vector3 } from "three";
 import { DEG_TO_RAD, yawPitchToOpenCVVector } from "@apriltag/util";
-import { DisplayCard } from "@apriltag/ui/CardHandler";
-import React, { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { FloatingLabel, Form, FormControl, FormFloating, InputGroup } from "react-bootstrap";
-import { useRules } from "@apriltag/data/RuleContext";
-import type { DisplayCardProps, IDisplayCard } from "@apriltag/ui/CardContext";
+import { DisplayCard } from "@apriltag/ui/DisplayCard";
+import React, { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { FloatingLabel, Form, InputGroup } from "react-bootstrap";
+import type { DisplayCardProps } from "@apriltag/ui/CardHandler";
 import { FacingCorrection, PlacementRule } from "@apriltag/placement_rules/PlacementRule";
 import InputGroupText from "react-bootstrap/esm/InputGroupText";
 import type { Selectable } from "@apriltag/ui/ObjectSelector";
 import { ObjectSelector } from "@apriltag/ui/ObjectSelector";
-// import { CreateIdent } from "@apriltag/data/solver";
-// import { CameraObject } from "@apriltag/data/objects";
+import { PlacementRuleList } from "@apriltag/placement_rules/PlacementRuleList";
 
 
 type NormMode = 'axis' | 'angle';
 type NormMode_Axis = '+x' | '-x' | '+y' | '-y' | '+z' | '-z';
 function Display_PlacementRule_Norm({item, source}: DisplayCardProps<PlacementRule_Norm>) {
-	const { addRule } = useRules();
-
 	const [selected, setSelected] = useState<Selectable>(item.target ?? ObjectSelector.Selected);
 	const [selMode, setSelMode] = useState(item.mode);
 	const [selModeAxis, setSelModeAxis] = useState(item.axis_mode);
@@ -47,7 +42,7 @@ function Display_PlacementRule_Norm({item, source}: DisplayCardProps<PlacementRu
 					break;
 			}
 
-		if (source === 'new') addRule(item);
+		if (source === 'new') PlacementRuleList.Add(item);
 		return true;
 	};
 
